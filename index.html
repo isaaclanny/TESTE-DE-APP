@@ -204,12 +204,46 @@
 
     document.getElementById('filterMes').value = new Date().toISOString().slice(0, 7);
 
+    // ============================================
+    // === FUNÇÃO UTILITÁRIA: FORMATAR DATA BR ===
+    // ============================================
+    function formatDateBR(dateString) {
+        if (!dateString) return '';
+        // Aceita formatos: AAAA-MM-DD, AAAA/MM/DD ou objeto Date
+        let parts;
+        if (dateString instanceof Date) {
+            const d = dateString;
+            return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+        }
+        if (dateString.includes('-')) {
+            parts = dateString.split('-');
+        } else if (dateString.includes('/')) {
+            parts = dateString.split('/');
+        } else {
+            return dateString;
+        }
+        if (parts.length === 3) {
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return dateString;
+    }
+
+    // Função para converter data BR para ISO (uso interno no Firebase)
+    function parseDateBRtoISO(dateBR) {
+        if (!dateBR) return '';
+        const parts = dateBR.split('/');
+        if (parts.length === 3) {
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+        return dateBR;
+    }
+    // ============================================
+
     // Monitoramento do Estado de Login em Tempo Real
     auth.onAuthStateChanged(user => {
         if (user) {
             usuarioLogadoUid = user.uid;
-            document.getElementById('userEmailDisplay').innerText = user.email || "";
-            document.getElementById('authOverlay').style.display = 'none';
+            document.getElementById('userEmailDisplay').innerText = user.email || "";            document.getElementById('authOverlay').style.display = 'none';
             syncConfigELoadClientes();
         } else {
             usuarioLogadoUid = null;
@@ -243,7 +277,8 @@
             if(doc.exists) {
                 config = doc.data();
                 document.getElementById('cfgMsg').value = config.msg || "";
-                document.getElementById('url1').value = config.p1 || "";                document.getElementById('url2').value = config.p2 || "";
+                document.getElementById('url1').value = config.p1 || "";
+                document.getElementById('url2').value = config.p2 || "";
                 document.getElementById('url3').value = config.p3 || "";
             }
         });
@@ -258,7 +293,6 @@
             renderClientes();
         });
     }
-
     function checkLock() {
         document.getElementById('adminLock').style.display = 'none';
     }
@@ -292,7 +326,8 @@
     }
 
     function showModalCadastro(id = "") {
-        if(id === "") {            document.getElementById('editId').value = "";
+        if(id === "") {
+            document.getElementById('editId').value = "";
             document.getElementById('cNome').value = "";
             document.getElementById('cUser').value = "";
             document.getElementById('cPass').value = "";
@@ -302,6 +337,20 @@
             document.getElementById('cUrl').value = "";
             document.getElementById('cTel').value = "";
             document.getElementById('cObs').value = "";
+        } else {
+            // Preenche o modal com dados do cliente para edição
+            const c = clientes.find(item => item.id === id);
+            if(c) {
+                document.getElementById('editId').value = c.id;                document.getElementById('cNome').value = c.nome || "";
+                document.getElementById('cUser').value = c.user || "";
+                document.getElementById('cPass').value = c.pass || "";
+                document.getElementById('cValor').value = c.valor || "";
+                document.getElementById('cData').value = c.data || ""; // input date usa ISO internamente
+                document.getElementById('cServ').value = c.serv || "";
+                document.getElementById('cUrl').value = c.url || "";
+                document.getElementById('cTel').value = c.tel || "";
+                document.getElementById('cObs').value = c.obs || "";
+            }
         }
         new bootstrap.Modal(document.getElementById('modalCadastro')).show();
     }
@@ -314,7 +363,7 @@
             user: document.getElementById('cUser').value,
             pass: document.getElementById('cPass').value,
             valor: parseFloat(document.getElementById('cValor').value) || 0,
-            data: document.getElementById('cData').value,
+            data: document.getElementById('cData').value, // Mantém formato ISO para Firebase
             serv: document.getElementById('cServ').value,
             url: document.getElementById('cUrl').value,
             tel: document.getElementById('cTel').value,
@@ -374,7 +423,7 @@
         }
     }
 
-    // === NOVAS FUNÇÕES PARA RENOVAÇÃO ===
+    // === FUNÇÕES PARA RENOVAÇÃO ===
     function toggleRenewButtons(id) {
         const opts = document.getElementById(`renewOpts-${id}`);
         if(opts) {
@@ -422,7 +471,7 @@
         if(tipo === 'renovar' || tipo === 'pago') {
             msg = `✅ *PAGAMENTO CONFIRMADO!*\n\nNome: ${c.nome}\nPlano: R$ ${c.valor}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nPróximo vencimento: ${dataFormat}\n\nDivirta-se!`;
         } else if(tipo === 'aReceber') {
-            msg = `⛔️ *PAGAMENTO NÃO CONFIRMADO!*\n\nNome: ${c.nome}\nPlano: R$ ${c.valor}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nVence: ${c.data}\n\nEntre em contato para regularizar!`;
+            msg = `⛔️ *PAGAMENTO NÃO CONFIRMADO!*\n\nNome: ${c.nome}\nPlano: R$ ${c.valor}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nVence: ${formatDateBR(c.data)}\n\nEntre em contato para regularizar!`;
         }
         
         const num = c.tel ? c.tel.replace(/\D/g,'') : '';
@@ -432,7 +481,7 @@
             alert("Número de telefone não cadastrado!");
         }
     }
-    // === FIM NOVAS FUNÇÕES ===
+    // === FIM FUNÇÕES RENOVAÇÃO ===
 
     function renderClientes() {
         const lista = document.getElementById('listaClientes');
@@ -484,11 +533,14 @@
                 `;
             }
 
+            // Formata a data para exibição no badge
+            const dataExibicao = formatDateBR(c.data);
+
             lista.innerHTML += `
-                <div class="card-cliente">
-                    <div class="d-flex justify-content-between">
+                <div class="card-cliente">                    <div class="d-flex justify-content-between">
                         <h5>${c.nome}</h5>
-                        <span class="badge ${statusReal === 'expirado' ? 'bg-danger' : (statusReal === 'vencer' ? 'bg-warning' : 'bg-success')}">${c.data}</span>                    </div>
+                        <span class="badge ${statusReal === 'expirado' ? 'bg-danger' : (statusReal === 'vencer' ? 'bg-warning' : 'bg-success')}">${dataExibicao}</span>
+                    </div>
                     <p class="small mb-2">User: ${c.user} | Valor: <strong>R$${c.valor}</strong></p>
                     <div class="d-flex flex-wrap gap-1">
                         <button class="btn btn-sm btn-success" onclick="sendZap('${c.id}', 'cobranca')">COBRAR</button>
@@ -522,11 +574,11 @@
         const dataFormat = novaData.toLocaleDateString('pt-BR');
 
         if(tipo === 'cobranca') {
-            msg = `📩 𝕞𝕤𝕘-𝕒𝕦𝕥𝕠𝕞á𝕥𝕚𝕔𝕒📩\n🚨🚨🚨🚨🚨🚨🚨🚨\n\nOla ${c.nome}!!\nSou o assistente virtual da ITVplayer 🤖\n\nSua lista de\nTV, FILMES & SÉRIES\nexpirou ${c.data}\n\nPara renovar Faz um Pix 💠\n💰Plano Familia: R$:${c.valor}\n${config.msg || ""}`;
+            msg = `📩 𝕞𝕤𝕘-𝕒𝕦𝕥𝕠𝕞á𝕥𝕚𝕔𝕒📩\n🚨🚨🚨🚨🚨🚨🚨🚨\n\nOla ${c.nome}!!\nSou o assistente virtual da ITVplayer 🤖\n\nSua lista de\nTV, FILMES & SÉRIES\nexpirou ${formatDateBR(c.data)}\n\nPara renovar Faz um Pix 💠\n💰Plano Familia: R$:${c.valor}\n${config.msg || ""}`;
         } else if(tipo === 'pago') {
             msg = `✅𝕊𝔼𝕌 ℙ𝔸𝔾𝔸𝕄𝔼ℕ𝕋𝕆 𝔽𝕆𝕀 ℂ𝕆ℕ𝔽𝕀ℝ𝕄𝔸𝔻𝕆𝕊!!\n\nNome: ${c.nome}\nPlano Familia: ${c.valor}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nVence: ${dataFormat}\n\nDivirta-se!!`;
         } else {
-            msg = `⛔️𝕊𝔼𝕌 ℙ𝔸𝔾𝔸𝕄𝔼ℕ𝕋𝕆 ℕ𝔸𝕆 𝔽𝕆𝕀 ℂ𝕆ℕ𝔽𝕀ℝ𝕄𝔸𝔻𝕆𝕊!!\n\nNome: ${c.nome}\nPlano Familia: ${c.valor}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nVence: ${dataFormat}\n\nDivirta-se!!`;
+            msg = `⛔️𝕊𝔼𝕌 ℙ𝔸𝔾𝔸𝕄𝔼ℕ𝕋𝕆 ℕ𝔸𝕆 𝔽𝕆𝕀 ℂ𝕆ℕ𝔽𝕀ℝ𝕄𝔸𝔻𝕆𝕊!!\n\nNome: ${c.nome}\nPlano Familia: ${c.valor}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nVence: ${formatDateBR(c.data)}\n\nDivirta-se!!`;
         }
         
         window.open(`https://wa.me/${c.tel.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`);
@@ -534,10 +586,10 @@
 
     function updateStatus(id, acao) {
         if(!usuarioLogadoUid) return;
-        const index = clientes.findIndex(item => item.id === id);
-        if(index === -1) return;
+        const index = clientes.findIndex(item => item.id === id);        if(index === -1) return;
 
-        const dataAtual = new Date(clientes[index].data);        dataAtual.setMonth(dataAtual.getMonth() + 1);
+        const dataAtual = new Date(clientes[index].data);
+        dataAtual.setMonth(dataAtual.getMonth() + 1);
         const novaDataStr = dataAtual.toISOString().split('T')[0];
         
         let novoStatus = acao === 'pago' ? 'ativo' : 'apagar';
@@ -570,19 +622,7 @@
     function accessPanel(n) { const url = config['p'+n]; if(url) window.open(url); else alert("Cadastre a URL no menu lateral"); }
 
     function editCliente(id) {
-        const c = clientes.find(item => item.id === id);
-        if(!c) return;
-        document.getElementById('editId').value = c.id;
-        document.getElementById('cNome').value = c.nome;
-        document.getElementById('cUser').value = c.user;
-        document.getElementById('cPass').value = c.pass;
-        document.getElementById('cValor').value = c.valor;
-        document.getElementById('cData').value = c.data;
-        document.getElementById('cServ').value = c.serv;
-        document.getElementById('cUrl').value = c.url;
-        document.getElementById('cTel').value = c.tel;
-        document.getElementById('cObs').value = c.obs;
-        new bootstrap.Modal(document.getElementById('modalCadastro')).show();
+        showModalCadastro(id);
     }
 </script>
 </body>
