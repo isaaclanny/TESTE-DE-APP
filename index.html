@@ -1,451 +1,264 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ITVPlayer1.9.9 - Admin Edition</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Lanny Stilit | Catálogo Digital + Cashback</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    
     <style>
-        body { background-color: #000; color: #fff; font-family: sans-serif; }
-        .navbar { background-color: #111; border-bottom: 1px solid #333; }
-        .card-cliente { background-color: #1a1a1a; border: 1px solid #333; border-radius: 8px; margin-bottom: 10px; padding: 15px; }
-        .btn-small { font-size: 0.7rem; padding: 5px; flex: 1; margin: 2px; border: none; color: white; }
-        .bg-lilas { background-color: #9933ff !important; color: white; }
-        #adminLock { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-        .menu-lateral { height: 100%; width: 0; position: fixed; z-index: 1000; top: 0; left: 0; background-color: #111; overflow-x: hidden; transition: 0.5s; padding-top: 60px; }
-        .menu-lateral a, .menu-lateral label { padding: 8px 32px; text-decoration: none; font-size: 18px; color: #818181; display: block; }
-        
-        /* Estilos Novo Painel Administrativo */
-        .card-financeiro { background: #222; border-left: 4px solid #9933ff; border-radius: 5px; padding: 15px; margin-bottom: 15px; }
-        .stat-val { font-size: 1.5rem; font-weight: bold; color: #00ff00; }
-        .stat-label { font-size: 0.8rem; color: #aaa; text-transform: uppercase; }
-
-        /* Ajuste para o dropdown do botão Renovar */
-        .dropdown-menu { background-color: #2c2c2c; border: 1px solid #444; }
-        .dropdown-item { color: #fff; }
-        .dropdown-item:hover { background-color: #444; color: #fff; }
-        .btn-group .btn { margin: 0 2px; }
+        /* ========== ESTILOS (COMPLETOS, INCLUINDO CARTEIRA) ========== */
+        :root {
+            --primary: #2c2c2c; 
+            --accent: #d4af37;  
+            --bg-light: #fff9f9; 
+            --card-bg: #ffffff;
+            --text-muted: #757575;
+            --whatsapp-color: #25d366;
+            --danger-color: #dc3545;
+            --edit-color: #0d6efd;
+            --success-color: #198754;
+            --gold-light: #fdf8e7;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background-color: #f0f0f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .mobile-container { width: 100%; max-width: 450px; height: 850px; background: var(--bg-light); box-shadow: 0 10px 30px rgba(0,0,0,0.15); border-radius: 30px; overflow: hidden; position: relative; display: flex; flex-direction: column; border: 8px solid #222; }
+        .screen { width: 100%; height: 100%; overflow-y: auto; display: none; flex-direction: column; }
+        .screen.active { display: flex; }
+        header { text-align: center; padding: 40px 20px 20px 20px; background: #ffffff; border-bottom: 1px solid rgba(212, 175, 55, 0.2); }
+        header h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.3rem; font-weight: 400; letter-spacing: 2px; color: var(--primary); margin-bottom: 5px; }
+        header p { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); font-weight: 500; }
+        .fixed-buttons-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; z-index: 30; }
+        .settings-fixed-btn { background: var(--primary); color: white; width: 54px; height: 54px; border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; border: none; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.25); transition: all 0.2s ease; }
+        .notification-bubble { background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 40px; font-size: 0.7rem; font-weight: 700; box-shadow: 0 3px 12px rgba(212, 175, 55, 0.5); cursor: pointer; display: flex; align-items: center; gap: 8px; animation: pulseNotify 1.2s infinite alternate; }
+        @keyframes pulseNotify { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.05); opacity: 1; } }
+        .booking-fixed-btn { position: fixed; bottom: 24px; left: 24px; background: var(--accent); color: var(--primary); border: none; padding: 12px 22px; border-radius: 40px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; box-shadow: 0 6px 18px rgba(0,0,0,0.2); cursor: pointer; z-index: 30; display: flex; align-items: center; gap: 8px; }
+        .hidden-fixed { display: none !important; }
+        .tabs { display: flex; justify-content: space-around; background: #fff; position: sticky; top: 0; z-index: 5; border-bottom: 1px solid #eee; }
+        .tab-btn { background: none; border: none; padding: 15px 20px; font-size: 0.9rem; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; flex: 1; }
+        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--accent); font-weight: 500; }
+        .catalog-content { padding: 20px; flex: 1; }
+        .catalog-section { display: none; }
+        .catalog-section.active { display: block; }
+        .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; text-align: center; margin-bottom: 25px; }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.02); }
+        .card img { width: 100%; height: 260px; object-fit: cover; cursor: pointer; }
+        .card-info { padding: 15px; text-align: center; }
+        .card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; }
+        .card-price { font-size: 0.95rem; color: var(--accent); font-weight: 500; }
+        .panel-header { padding: 20px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 15px; }
+        .back-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+        .panel-body { padding: 20px; flex: 1; overflow-y: auto; }
+        .horizontal-tabs { display: flex; gap: 5px; margin-bottom: 20px; background: #eee; padding: 4px; border-radius: 8px; flex-wrap: wrap; }
+        .panel-tab-btn { flex: 1; background: none; border: none; padding: 10px 3px; font-size: 0.75rem; font-weight: 500; color: var(--text-muted); cursor: pointer; border-radius: 6px; text-transform: uppercase; }
+        .panel-tab-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .panel-section { display: none; }
+        .panel-section.active { display: block; }
+        .appointment-card { background: #fff; border-left: 4px solid var(--accent); padding: 15px; border-radius: 8px; margin-bottom: 12px; }
+        .appointment-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f0f0; padding-bottom: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+        .appointment-badge { font-size: 0.65rem; padding: 3px 8px; border-radius: 20px; font-weight: 600; }
+        .badge-home { background: #fff3cd; color: #856404; }
+        .badge-studio { background: #d1ecf1; color: #0c5460; }
+        .appointment-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: flex-end; }
+        .mini-btn { border: none; padding: 6px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; color: white; }
+        .btn-wa { background: var(--whatsapp-color); }
+        .btn-confirm { background: var(--success-color); }
+        .btn-edit-app { background: var(--edit-color); }
+        .btn-finish { background: var(--primary); }
+        .btn-add-photo { background: #6c757d; margin-bottom: 15px; width: 100%; justify-content: center; }
+        .finance-card { background: var(--gold-light); border: 1px solid var(--accent); border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+        .finance-title { font-size: 1.3rem; font-weight: bold; color: var(--primary); border-left: 4px solid var(--accent); padding-left: 10px; margin-bottom: 15px; }
+        .sangria-box { background: white; border-radius: 12px; padding: 12px; margin: 15px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .filter-box { display: flex; gap: 8px; margin: 10px 0; align-items: center; flex-wrap: wrap; }
+        .filter-box input, .filter-box select { padding: 8px; border-radius: 8px; border: 1px solid #ccc; flex: 1; }
+        .total-receita { font-size: 1.2rem; font-weight: bold; background: var(--primary); color: white; padding: 12px; border-radius: 12px; text-align: center; }
+        .completed-item { background: #f8f9fa; border-left: 3px solid var(--success-color); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+        .edit-modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:200; display:flex; justify-content:center; align-items:center; }
+        .edit-modal-box { background: white; width: 90%; max-width: 340px; border-radius: 20px; padding: 20px; }
+        .edit-card, .edit-modal-box { background: #fff; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #eee; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85rem; }
+        .save-btn { background: var(--primary); color: white; border: none; width: 100%; padding: 14px; border-radius: 6px; cursor: pointer; text-transform: uppercase; font-weight: 500; }
+        .footer-text { text-align: center; font-size: 0.7rem; color: var(--text-muted); margin: 20px 0 15px; }
+        .fullscreen-modal { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); z-index:100; display: none; justify-content: center; align-items: center; }
+        .fullscreen-modal img { max-width: 95%; max-height: 85%; object-fit: contain; }
+        .settings-menu { position: fixed; top:0; right:-100%; width:75%; max-width:320px; height:100%; background:#fff; z-index:25; transition:right 0.3s; padding:30px 20px; overflow-y:auto; }
+        .settings-menu.open { right:0; }
+        .overlay-drawer { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:18; display:none; }
+        .panel-trigger-btn { background: var(--bg-light); border: 1px solid var(--accent); padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; cursor: pointer; margin-bottom: 12px; }
+        .whatsapp-trigger-btn { background: #e8f9ee; border: 1px solid var(--whatsapp-color); color: #128c7e; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; text-decoration: none; margin-bottom: 12px; }
+        .manager-item { display: flex; gap: 8px; margin-bottom: 8px; background: #fff; padding: 8px; border-radius: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        .loading { text-align: center; padding: 20px; color: var(--text-muted); }
+        .sync-status { font-size: 0.7rem; color: var(--success-color); text-align: center; padding: 5px; background: #e8f5e9; border-radius: 20px; margin: 5px 10px; }
+        .login-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 300; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .login-modal-card { background: white; width: 90%; max-width: 340px; border-radius: 28px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 35px rgba(0,0,0,0.3); border: 1px solid var(--accent); }
+        .login-modal-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; margin-bottom: 20px; color: var(--primary); }
+        .login-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 40px; font-size: 0.9rem; }
+        .login-btn { background: var(--accent); color: var(--primary); border: none; width: 100%; padding: 12px; border-radius: 40px; font-weight: bold; margin-top: 15px; cursor: pointer; font-size: 1rem; }
+        .logout-btn { background: #ccc; color: #333; margin-top: 10px; }
+        .login-error { color: var(--danger-color); font-size: 0.75rem; margin-top: 10px; }
+        .user-status { font-size: 0.7rem; color: var(--success-color); margin-top: 8px; padding: 4px; background: #e9f5e9; border-radius: 20px; display: inline-block; }
+        .panel-access-btn { background: var(--primary); color: white; border: none; }
+        /* Carteira Pontos/Cashback */
+        .points-card { background: linear-gradient(145deg, #fff7e8, #fff); border-radius: 24px; padding: 20px; margin: 15px 0; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid rgba(212,175,55,0.3); }
+        .points-balance { font-size: 2.4rem; font-weight: 800; color: var(--accent); text-align: center; margin: 10px 0; }
+        .offer-item { background: white; border-radius: 20px; margin-bottom: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 5px solid var(--accent); }
+        .offer-img { width: 70px; height: 70px; object-fit: cover; border-radius: 16px; }
+        .offer-info { flex:1; }
+        .offer-title { font-weight: bold; font-size: 1rem; }
+        .offer-points { color: var(--accent); font-weight: bold; }
+        .btn-resgatar { background: var(--accent); color: #2c2c2c; border: none; border-radius: 40px; padding: 6px 16px; font-weight: bold; font-size: 0.75rem; cursor: pointer; }
+        .atividade-item { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 10px 0; font-size: 0.8rem; }
+        .ponto-ganho { color: var(--success-color); }
+        .ponto-resgate { color: var(--danger-color); }
+        .cpf-input-group { display: flex; gap: 8px; margin: 20px 0; align-items: center; flex-wrap: wrap; }
+        .cpf-input-group input { flex: 1; padding: 12px; border-radius: 40px; border: 1px solid #ccc; }
+        .btn-consultar { background: var(--primary); color: white; padding: 12px 22px; border-radius: 40px; border: none; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
-
-<div id="adminLock">
-    <h2>Entre em contato com o ADM</h2>
-    <p>Aplicativo Bloqueado</p>
-    <button class="btn btn-success mb-3" onclick="window.open('https://wa.me/5585996498573')"><i class="bi bi-whatsapp"></i> WhatsApp ADM</button>
-    <input type="password" id="adminPass" class="form-control w-50 mb-2" placeholder="Senha">
-    <button class="btn btn-primary" onclick="unlockApp()">Desbloquear</button>
-</div>
-
-<div id="mySidenav" class="menu-lateral">
-    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
-    <div class="p-3">
-        <label>Msg Cobrança:</label>
-        <textarea id="cfgMsg" class="form-control mb-2"></textarea>
-        <label>Painel 1 (CENTRAL):</label>
-        <input type="text" id="url1" class="form-control mb-2">
-        <label>Painel 2 (WAREZ):</label>
-        <input type="text" id="url2" class="form-control mb-2">
-        <label>Painel 3 (ZEUS):</label>
-        <input type="text" id="url3" class="form-control mb-2">
-        <button class="btn btn-info w-100 mt-3" onclick="saveSettings()">Salvar Configurações</button>
-    </div>
-</div>
-
-<nav class="navbar sticky-top">
-    <div class="container-fluid">
-        <button class="btn text-white" onclick="openNav()"><i class="bi bi-list fs-3"></i></button>
-        <span class="navbar-brand mb-0 h1 text-white">ITVPlayer1.9.8</span>
-        <div>
-            <button class="btn btn-outline-info me-2" onclick="toggleAdminPanel()"><i class="bi bi-graph-up"></i></button>
-            <button class="btn text-white" style="background-color: green;" onclick="showModalCadastro()"><i class="bi bi-plus-lg"></i></button>
-        </div>
-    </div>
-</nav>
-
-<div class="container mt-3">
+<div class="mobile-container">
+    <div id="lightbox-modal" class="fullscreen-modal" onclick="closeFullscreen()"><img id="lightbox-img" src=""></div>
     
-    <div id="adminPanel" style="display: none;" class="mb-4 animate__animated animate__fadeIn">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4><i class="bi bi- cash-stack text-success"></i> Gestão Financeira</h4>
-            <input type="month" id="filterMes" class="form-control w-auto bg-dark text-white border-secondary" onchange="renderFinanceiro()">
+    <!-- TELA PRINCIPAL -->
+    <div id="main-screen" class="screen active">
+        <header><h1>Lanny Stilit</h1><p>Make-up & Hair Stylist</p></header>
+        <div class="tabs"><button class="tab-btn active" onclick="openTab(event, 'makeup')">Maquiagem</button><button class="tab-btn" onclick="openTab(event, 'hair')">Cabelo</button></div>
+        <div class="catalog-content"><div id="makeup" class="catalog-section active"><h2 class="section-title">A Arte da Maquiagem</h2><div class="grid" id="makeup-grid"><div class="loading">Carregando...</div></div></div>
+        <div id="hair" class="catalog-section"><h2 class="section-title">Penteados Exclusivos</h2><div class="grid" id="hair-grid"><div class="loading">Carregando...</div></div></div></div>
+        <p class="footer-text">© 2026 Lanny Stilit</p>
+    </div>
+
+    <!-- TELA AGENDAMENTO (com CPF) -->
+    <div id="booking-screen" class="screen"><div class="panel-header"><button class="back-btn" onclick="navigateToMainFromBooking()"><i class="fas fa-arrow-left"></i></button><h3 style="font-family: 'Cormorant Garamond'; font-size:1.5rem;">Solicitar Agendamento</h3></div>
+        <div class="panel-body"><div class="edit-card"><h4>Seus Dados</h4><div class="form-group"><label>Nome Completo *</label><input type="text" id="booking-name"></div><div class="form-group"><label>CPF (para acumular cashback)</label><input type="text" id="booking-cpf" placeholder="Apenas números" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'')"></div><div class="form-group"><label>Data *</label><input type="date" id="booking-date"></div><div class="form-group"><label>Horário *</label><input type="time" id="booking-time"></div><div class="form-group"><label>WhatsApp *</label><div class="phone-input-container" style="display:flex; border:1px solid #ddd; border-radius:6px;"><span style="padding:10px;">+55</span><input type="tel" id="booking-phone" style="flex:1; border:none;" oninput="maskPhone(this)"></div></div>
+        <div class="form-group"><label>Tipo</label><select id="booking-type" onchange="toggleDeliveryFields()"><option value="studio">No Estúdio</option><option value="home">A Domicílio</option></select></div>
+        <div id="delivery-fields" style="display:none;"><div class="form-group"><label>Endereço</label><input type="text" id="booking-address"></div><div class="form-group"><label>Bairro</label><input type="text" id="booking-neighborhood"></div></div>
+        <div class="form-group"><label>Descrição</label><textarea id="booking-desc" rows="3"></textarea></div>
+        <button class="save-btn" style="background:var(--accent);" onclick="processBooking()">Agendar</button></div></div>
+    </div>
+
+    <!-- TELA MINHA EMPRESA -->
+    <div id="aboutme-screen" class="screen"><div class="panel-header"><button class="back-btn" onclick="navigateToMainFromAbout()"><i class="fas fa-arrow-left"></i></button><h3>Minha Empresa</h3></div>
+        <div class="panel-body"><div class="profile-container"><div class="profile-img-wrapper"><img id="company-profile-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" class="profile-img" onclick="openFullscreen(this.src)" style="width:100%; border-radius:20px;"></div><h2 class="profile-name">Lanny Stilit</h2><p class="profile-subtitle">Estética & Visagismo</p><div class="profile-bio-box"><p id="company-profile-desc">Seja bem-vinda ao meu catálogo! Sou especialista em realçar sua beleza natural...</p></div></div></div>
+    </div>
+
+    <!-- TELA PAINEL (com nova aba Ofertas e campo Cashback na Empresa) -->
+    <div id="panel-screen" class="screen"><div class="panel-header"><button class="back-btn" onclick="navigateToMain()"><i class="fas fa-arrow-left"></i></button><h3>Painel de Controle</h3><div style="margin-left:auto;"><span id="panel-user-email" class="user-status" style="background:#2c2c2c; color:white; padding:4px 8px;"></span></div></div>
+        <div class="panel-body">
+            <div class="horizontal-tabs">
+                <button class="panel-tab-btn active" onclick="switchPanelTab(event, 'panel-appointments')">Agenda</button>
+                <button class="panel-tab-btn" onclick="switchPanelTab(event, 'panel-make')">Make</button>
+                <button class="panel-tab-btn" onclick="switchPanelTab(event, 'panel-hair')">Cabelo</button>
+                <button class="panel-tab-btn" onclick="switchPanelTab(event, 'panel-company')">Empresa</button>
+                <button class="panel-tab-btn" onclick="switchPanelTab(event, 'panel-finance')">Financeiro</button>
+                <button class="panel-tab-btn" onclick="switchPanelTab(event, 'panel-ofertas')">Ofertas</button>
+            </div>
+            <div id="panel-appointments" class="panel-section active"><div id="appointments-list"></div></div>
+            <div id="panel-make" class="panel-section"><div class="edit-card"><h4>Nova Postagem Maquiagem</h4><input type="hidden" id="edit-make-id"><div class="form-group"><label>Imagem URL</label><input type="text" id="input-img-make1"></div><button class="mini-btn btn-add-photo" onclick="abrirGaleria('make')" style="background:#6c757d; width:100%; margin-bottom:15px;"><i class="fas fa-images"></i> ADD FOTOS</button><div class="form-group"><label>Título</label><input type="text" id="input-title-make1"></div><div class="form-group"><label>Descrição</label><textarea id="input-desc-make1"></textarea></div><div class="form-group"><label>Preço</label><input type="text" id="input-price-make1"></div><button class="save-btn" onclick="saveMakeupChanges()">Salvar</button></div><div id="manager-makeup-list"></div></div>
+            <div id="panel-hair" class="panel-section"><div class="edit-card"><h4>Nova Postagem Cabelo</h4><input type="hidden" id="edit-hair-id"><div class="form-group"><label>Imagem URL</label><input type="text" id="input-img-hair1"></div><button class="mini-btn btn-add-photo" onclick="abrirGaleria('hair')" style="background:#6c757d; width:100%; margin-bottom:15px;"><i class="fas fa-images"></i> ADD FOTOS</button><div class="form-group"><label>Título</label><input type="text" id="input-title-hair1"></div><div class="form-group"><label>Descrição</label><textarea id="input-desc-hair1"></textarea></div><div class="form-group"><label>Preço</label><input type="text" id="input-price-hair1"></div><button class="save-btn" onclick="saveHairChanges()">Salvar</button></div><div id="manager-hair-list"></div></div>
+            <div id="panel-company" class="panel-section"><div class="edit-card"><h4>Editar Empresa</h4><div class="form-group"><label>Foto URL</label><input type="text" id="input-img-company" value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"></div><button class="mini-btn btn-add-photo" onclick="abrirGaleria('company')" style="background:#6c757d; width:100%; margin-bottom:15px;"><i class="fas fa-images"></i> ADD FOTOS</button><div class="form-group"><label>Biografia</label><textarea id="input-desc-company"></textarea></div>
+            <div class="form-group"><label>💰 Percentual de Cashback (%)</label><input type="number" id="cashback-percent" step="0.5" value="5" style="width:100%;"></div>
+            <button class="save-btn" onclick="saveCompanyChanges()">Salvar Empresa</button></div></div>
+            <div id="panel-finance" class="panel-section"><div class="finance-card"><div class="finance-title">📊 Resumo Financeiro</div><div class="filter-box"><label>Filtrar Mês:</label><input type="month" id="finance-month-filter"><button class="mini-btn" style="background:var(--accent); color:#000;" onclick="renderFinanceiro()">Filtrar</button></div><div class="total-receita" id="total-receita-mes">Total do mês: R$ 0,00</div></div><div class="finance-card"><div class="finance-title">💰 Sangria</div><div class="sangria-box"><input type="number" id="sangria-valor" placeholder="Valor R$"><input type="text" id="sangria-desc" placeholder="Descrição"><button class="mini-btn" style="background:var(--danger-color);" onclick="registrarSangria()">Registrar</button></div><div id="lista-sangrias"></div></div><div class="finance-card"><div class="finance-title">✅ Agenda Concluída</div><div id="completed-list-finance"></div></div></div>
+            <div id="panel-ofertas" class="panel-section"><div class="edit-card"><h4>Cadastrar Oferta (Resgate com Cashback)</h4><div class="form-group"><label>Título</label><input type="text" id="oferta-titulo"></div><div class="form-group"><label>Descrição</label><textarea id="oferta-desc"></textarea></div><div class="form-group"><label>Preço em R$ (Cashback)</label><input type="number" id="oferta-pontos" step="0.01"></div><div class="form-group"><label>Imagem URL</label><input type="text" id="oferta-img"></div><button class="save-btn" onclick="cadastrarOferta()">Adicionar Oferta</button></div><div id="lista-ofertas-admin"></div></div>
         </div>
-        <div class="row g-2">
-            <div class="col-6 col-md-3">
-                <div class="card-financeiro">
-                    <div class="stat-label">Recebido (Mês)</div>
-                    <div class="stat-val" id="finRecebido">R$ 0,00</div>
-                </div>
+    </div>
+
+    <!-- TELA CARTEIRA (Cashback) -->
+    <div id="carteira-screen" class="screen"><div class="panel-header"><button class="back-btn" onclick="navigateToMainFromCarteira()"><i class="fas fa-arrow-left"></i></button><h3>💎 Meu Cashback</h3></div>
+        <div class="panel-body" id="carteira-body">
+            <div class="points-card" id="consulta-inicial" style="text-align:center;">
+                <i class="fas fa-id-card" style="font-size: 2rem; color: var(--accent);"></i>
+                <h4>Consultar Meu Saldo</h4>
+                <div class="cpf-input-group"><input type="text" id="cpf-consulta" placeholder="Digite seu CPF (apenas números)" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'')"><button class="btn-consultar" onclick="consultarSaldoCashback()">Consultar Saldo</button></div>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="card-financeiro" style="border-left-color: #ffc107;">
-                    <div class="stat-label">A Receber</div>
-                    <div class="stat-val text-warning" id="finPendente">R$ 0,00</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card-financeiro" style="border-left-color: #0dcaf0;">
-                    <div class="stat-label">Total Clientes</div>
-                    <div class="stat-val text-info" id="finTotalClientes">0</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card-financeiro" style="border-left-color: #00ff00;">
-                    <div class="stat-label">Lucro Geral</div>
-                    <div class="stat-val" id="finGeral" style="color: #00ff00;">R$ 0,00</div>
-                </div>
-            </div>
+            <div id="meus-pontos-area" style="display:none;"></div>
         </div>
-        <hr class="border-secondary">
     </div>
 
-    <input type="text" id="search" class="form-control bg-dark text-white border-secondary mb-3" placeholder="Buscar cliente..." onkeyup="renderClientes()">
+    <button id="fixed-booking-btn" class="booking-fixed-btn" onclick="navigateToBooking()"><i class="fas fa-calendar-check"></i> Agendar Horário</button>
+    <div id="fixed-buttons-right" class="fixed-buttons-container"><div id="notification-bubble" class="notification-bubble hidden-fixed"><i class="fas fa-bell"></i> Novo Agendamento!</div><button id="fixed-settings-btn" class="settings-fixed-btn" onclick="toggleSettingsMenu()"><i class="fas fa-cog"></i></button></div>
+    <div id="drawer-overlay" class="overlay-drawer"></div>
+    <div id="settings-drawer" class="settings-menu"><button class="close-menu-btn" onclick="toggleSettingsMenu()" style="background:none; border:none; font-size:1.5rem; float:right;"><i class="fas fa-times"></i></button><h3>Ajustes</h3><a href="https://wa.me/558599415246?text=Ol%C3%A1" target="_blank" class="whatsapp-trigger-btn">WHATSAPP <i class="fab fa-whatsapp"></i></a><div class="panel-trigger-btn" onclick="navigateToAboutMe()">MINHA EMPRESA</div><div class="panel-trigger-btn" onclick="abrirCarteira()"><i class="fas fa-wallet"></i> CARTEIRA</div><div id="dynamic-login-logout"></div></div>
 
-    <div class="d-flex mb-3">
-        <button class="btn-small bg-primary" onclick="filterData('ativos')">ATIVOS (<span id="countAtivos">0</span>)</button>
-        <button class="btn-small" style="background-color: orange;" onclick="filterData('vencer')">A VENCER (<span id="countVencer">0</span>)</button>
-        <button class="btn-small bg-danger" onclick="filterData('expirados')">EXPIRADOS (<span id="countExp">0</span>)</button>
-        <button class="btn-small bg-info" onclick="filterData('apagar')">A PAGAR (<span id="countPagar">0</span>)</button>
-        <button class="btn-small bg-secondary" onclick="filterData('deletados')">LIXO (<span id="countDel">0</span>)</button>
-    </div>
-
-    <div class="d-flex gap-2 mb-4">
-        <button class="btn btn-outline-light btn-sm w-100" onclick="accessPanel(1)">CENTRAL</button>
-        <button class="btn btn-outline-light btn-sm w-100" onclick="accessPanel(2)">WAREZ</button>
-        <button class="btn btn-outline-light btn-sm w-100" onclick="accessPanel(3)">ZEUS</button>
-    </div>
-
-    <div id="listaClientes"></div>
+    <div id="login-modal" class="login-modal-overlay"><div class="login-modal-card"><h3>🔐 Acesso Restrito</h3><input type="email" id="login-email" class="login-input" placeholder="E-mail"><input type="password" id="login-password" class="login-input" placeholder="Senha"><button class="login-btn" onclick="loginFirebase()">Entrar no Painel</button><div id="login-error-msg" class="login-error"></div></div></div>
 </div>
 
-<div class="modal fade" id="modalCadastro" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content bg-dark text-white">
-            <div class="modal-body">
-                <input type="hidden" id="editIndex">
-                <label class="small text-secondary">Nome do Cliente:</label>
-                <input type="text" id="cNome" class="form-control mb-2" placeholder="Nome">
-                <input type="text" id="cUser" class="form-control mb-2" placeholder="Usuário">
-                <input type="text" id="cPass" class="form-control mb-2" placeholder="Senha">
-                <label class="small text-secondary">Valor da Mensalidade:</label>
-                <input type="number" id="cValor" class="form-control mb-2" placeholder="Valor" step="0.01">
-                <label class="small text-secondary">Data de Vencimento:</label>
-                <input type="date" id="cData" class="form-control mb-2">
-                <input type="text" id="cServ" class="form-control mb-2" placeholder="Servidor">
-                <input type="text" id="cUrl" class="form-control mb-2" placeholder="URL">
-                <input type="text" id="cTel" class="form-control mb-2" placeholder="Celular: +55(xx)xxxxx-xxxx">
-                <textarea id="cObs" class="form-control mb-2" placeholder="Observações"></textarea>
-                <button class="btn btn-success w-100" onclick="saveCliente()">Salvar Cliente</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    let clientes = JSON.parse(localStorage.getItem('itv_clientes')) || [];
-    let config = JSON.parse(localStorage.getItem('itv_config')) || { msg: "", p1: "", p2: "", p3: "" };
-    let isUnlocked = localStorage.getItem('itv_unlocked') === 'true';
-    let currentFilter = 'ativos';
+    const firebaseConfig = { apiKey: "AIzaSyCWJPvkRuSQMuuVDhdfH6oyLrPPKeAm3n0", authDomain: "catalog-lanny-stilit.firebaseapp.com", projectId: "catalog-lanny-stilit", storageBucket: "catalog-lanny-stilit.firebasestorage.app", messagingSenderId: "53044575318", appId: "1:53044575318:web:0e1f91217379c378a30ff7" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    let listMakeup = [], listHair = [], listAppointments = [], completedAppointments = [], sangrias = [], companyData = {}, currentUser = null, ofertas = [];
 
-    // Inicializar data do filtro de mês
-    document.getElementById('filterMes').value = new Date().toISOString().slice(0, 7);
-
-    // Função auxiliar para converter data ISO (YYYY-MM-DD) para DD/MM/AAAA
-    function formatDateToBR(isoDate) {
-        if (!isoDate) return '';
-        const parts = isoDate.split('-');
-        if (parts.length !== 3) return isoDate;
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    // Função auxiliar para converter data DD/MM/AAAA para ISO (YYYY-MM-DD) ao salvar
-    function parseDateBRtoISO(brDate) {
-        if (!brDate) return '';
-        const parts = brDate.split('/');
-        if (parts.length !== 3) return brDate;
-        return `${parts[2]}-${parts[1]}-${parts[0]}`;
-    }
-
-    function checkLock() {
-        // Bloqueio desabilitado
-        return;
-    }
-
-    function toggleAdminPanel() {
-        const panel = document.getElementById('adminPanel');
-        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-        if(panel.style.display === 'block') renderFinanceiro();
-    }
-
-    function unlockApp() {
-        if (document.getElementById('adminPass').value === 'itv2026001') {
-            isUnlocked = true;
-            localStorage.setItem('itv_unlocked', 'true');
-            document.getElementById('adminLock').style.display = 'none';
-        } else { alert("Senha incorreta!"); }
-    }
-
-    function openNav() { document.getElementById("mySidenav").style.width = "250px"; }
-    function closeNav() { document.getElementById("mySidenav").style.width = "0"; }
-
-    function saveSettings() {
-        config = {
-            msg: document.getElementById('cfgMsg').value,
-            p1: document.getElementById('url1').value,
-            p2: document.getElementById('url2').value,
-            p3: document.getElementById('url3').value
-        };
-        localStorage.setItem('itv_config', JSON.stringify(config));
-        closeNav();
-    }
-
-    function showModalCadastro(index = -1) {
-        if(index === -1) {
-            document.getElementById('editIndex').value = "";
-            document.getElementById('cNome').value = "";
-            document.getElementById('cUser').value = "";
-            document.getElementById('cPass').value = "";
-            document.getElementById('cValor').value = "";
-            document.getElementById('cData').value = "";
-            document.getElementById('cServ').value = "";
-            document.getElementById('cUrl').value = "";
-            document.getElementById('cTel').value = "";
-            document.getElementById('cObs').value = "";
-        } else {
-            const c = clientes[index];
-            document.getElementById('cNome').value = c.nome;
-            document.getElementById('cUser').value = c.user;
-            document.getElementById('cPass').value = c.pass;
-            document.getElementById('cValor').value = c.valor;
-            document.getElementById('cData').value = c.data; // mantém ISO internamente
-            document.getElementById('cServ').value = c.serv;
-            document.getElementById('cUrl').value = c.url;
-            document.getElementById('cTel').value = c.tel;
-            document.getElementById('cObs').value = c.obs;
-        }
-        new bootstrap.Modal(document.getElementById('modalCadastro')).show();
-    }
-
-    function saveCliente() {
-        const index = document.getElementById('editIndex').value;
-        const novo = {
-            nome: document.getElementById('cNome').value,
-            user: document.getElementById('cUser').value,
-            pass: document.getElementById('cPass').value,
-            valor: parseFloat(document.getElementById('cValor').value) || 0,
-            data: document.getElementById('cData').value, // já ISO
-            serv: document.getElementById('cServ').value,
-            url: document.getElementById('cUrl').value,
-            tel: document.getElementById('cTel').value,
-            obs: document.getElementById('cObs').value,
-            status: 'ativo'
-        };
-
-        if(index === "") clientes.push(novo);
-        else {
-            novo.status = clientes[index].status;
-            clientes[index] = novo;
-        }
-
-        localStorage.setItem('itv_clientes', JSON.stringify(clientes));
-        location.reload();
-    }
-
-    function renderFinanceiro() {
-        const mesSelecionado = document.getElementById('filterMes').value; // YYYY-MM
-        let recebido = 0;
-        let pendente = 0;
-        let totalGeral = 0;
-        let totalAtivos = 0;
-
-        clientes.forEach(c => {
-            if(c.status !== 'deletado') {
-                const val = parseFloat(c.valor) || 0;
-                totalGeral += val;
-                totalAtivos++;
-                
-                if(c.data.startsWith(mesSelecionado)) {
-                    if(c.status === 'ativo' || c.status === 'vencer' || c.status === 'expirado') {
-                        recebido += val;
-                    } else if(c.status === 'apagar') {
-                        pendente += val;
-                    }
-                }
-            }
-        });
-
-        document.getElementById('finRecebido').innerText = `R$ ${recebido.toFixed(2)}`;
-        document.getElementById('finPendente').innerText = `R$ ${pendente.toFixed(2)}`;
-        document.getElementById('finTotalClientes').innerText = totalAtivos;
-        document.getElementById('finGeral').innerText = `R$ ${totalGeral.toFixed(2)}`;
-    }
-
-    function pagarCliente(i) {
-        const cliente = clientes[i];
-        // Mensagem com a data no formato DD/MM/AAAA
-        const msg = `✅𝕊𝔼𝕌 ℙ𝔸𝔾𝔸𝕄𝔼ℕ𝕋𝕆 𝔽𝕆𝕀 ℂ𝕆ℕ𝔽𝕀ℝ𝕄𝔸𝔻𝕆𝕊!!\n\nNome: ${cliente.nome}\nPlano Familia: R$ ${cliente.valor.toFixed(2)}\nProvedor: ${cliente.serv}\nUsuário: ${cliente.user}\nSenha: ${cliente.pass}\nUrl: ${cliente.url}\nVence: ${formatDateToBR(cliente.data)}\n\nDivirta-se!!`;
-        window.open(`https://wa.me/${cliente.tel.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`);
-        cliente.status = 'ativo';
-        localStorage.setItem('itv_clientes', JSON.stringify(clientes));
-        renderClientes();
-    }
-
-    function renderClientes() {
-        const lista = document.getElementById('listaClientes');
-        const search = document.getElementById('search').value.toLowerCase();
-        lista.innerHTML = "";
-        
-        let counts = { ativos: 0, vencer: 0, exp: 0, apagar: 0, del: 0 };
-        const hoje = new Date();
-        // Zera horas para comparação de dias
-        hoje.setHours(0,0,0,0);
-
-        clientes.forEach((c, i) => {
-            const dataVenc = new Date(c.data);
-            dataVenc.setHours(0,0,0,0);
-            const diffDays = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
-            
-            let statusReal = c.status;
-            if(c.status !== 'deletado' && c.status !== 'apagar') {
-                if(diffDays < 0) statusReal = 'expirado';
-                else if(diffDays <= 3) statusReal = 'vencer';
-                else statusReal = 'ativo';
-            }
-
-            if(statusReal === 'ativo') counts.ativos++;
-            if(statusReal === 'vencer') counts.vencer++;
-            if(statusReal === 'expirado') counts.exp++;
-            if(c.status === 'apagar') counts.apagar++;
-            if(c.status === 'deletado') counts.del++;
-
-            if(currentFilter === 'ativos' && (statusReal === 'deletado' || statusReal === 'expirado' || statusReal === 'apagar')) return;
-            if(currentFilter === 'vencer' && statusReal !== 'vencer') return;
-            if(currentFilter === 'expirados' && statusReal !== 'expirado') return;
-            if(currentFilter === 'apagar' && c.status !== 'apagar') return;
-            if(currentFilter === 'deletados' && c.status !== 'deletado') return;
-            
-            if(!c.nome.toLowerCase().includes(search)) return;
-
-            const dataFormatada = formatDateToBR(c.data);
-            const valorFormatado = `R$ ${c.valor.toFixed(2)}`;
-
-            // Determina quais botões mostrar
-            let botoesHtml = '';
-            if (c.status === 'apagar') {
-                // Na aba A PAGAR: apenas o botão PAGAR
-                botoesHtml = `
-                    <div class="d-flex flex-wrap gap-1">
-                        <button class="btn btn-sm btn-primary" onclick="pagarCliente(${i})">PAGAR</button>
-                    </div>
-                `;
-            } else {
-                // Botões normais para outras abas
-                botoesHtml = `
-                    <div class="d-flex flex-wrap gap-1">
-                        <button class="btn btn-sm btn-success" onclick="sendZap('${i}', 'cobranca')">COBRAR</button>
-                        <div class="btn-group">
-                            <button type="button" class="btn btn-sm btn-warning dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                RENOVAR
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><button class="dropdown-item" onclick="updateStatus('${i}', 'pago')">✅ PAGO</button></li>
-                                <li><button class="dropdown-item" onclick="updateStatus('${i}', 'naopago')">❌ NÃO PAGO</button></li>
-                            </ul>
-                        </div>
-                        <button class="btn btn-sm bg-lilas" onclick="editCliente(${i})"><i class="bi bi-pencil"></i></button>
-                        ${c.status === 'deletado' ? 
-                            `<button class="btn btn-sm btn-info" onclick="restore(${i})">RESTAURAR</button>
-                             <button class="btn btn-sm btn-danger" onclick="hardDelete(${i})">EXCLUIR</button>` : 
-                            `<button class="btn btn-sm btn-danger" onclick="softDelete(${i})"><i class="bi bi-trash"></i></button>`
-                        }
-                    </div>
-                `;
-            }
-
-            lista.innerHTML += `
-                <div class="card-cliente">
-                    <div class="d-flex justify-content-between">
-                        <h5>${c.nome}</h5>
-                        <span class="badge ${statusReal === 'expirado' ? 'bg-danger' : (statusReal === 'vencer' ? 'bg-warning' : 'bg-success')}">${dataFormatada}</span>
-                    </div>
-                    <p class="small mb-2">User: ${c.user} | Valor: <strong>${valorFormatado}</strong></p>
-                    ${botoesHtml}
-                </div>
-            `;
-        });
-
-        document.getElementById('countAtivos').innerText = counts.ativos;
-        document.getElementById('countVencer').innerText = counts.vencer;
-        document.getElementById('countExp').innerText = counts.exp;
-        document.getElementById('countPagar').innerText = counts.apagar;
-        document.getElementById('countDel').innerText = counts.del;
-        renderFinanceiro();
-    }
-
-    function sendZap(i, tipo) {
-        const c = clientes[i];
-        let msg = "";
-        const novaData = new Date();
-        novaData.setMonth(novaData.getMonth() + 1);
-        const dataFormatada = formatDateToBR(c.data);
-        const novaDataFormatada = formatDateToBR(novaData.toISOString().split('T')[0]);
-
-        if(tipo === 'cobranca') {
-            msg = `📩 𝕞𝕤𝕘-𝕒𝕦𝕥𝕠𝕞á𝕥𝕚𝕔𝕒📩\n🚨🚨🚨🚨🚨🚨🚨🚨\n\nOla ${c.nome}!!\nSou o assistente virtual da ITVplayer 🤖\n\nSua lista de\nTV, FILMES & SÉRIES\nexpirou ${dataFormatada}\n\nPara renovar Faz um Pix 💠\n💰Plano Familia: R$:${c.valor.toFixed(2)}\n${config.msg}`;
-        } else if(tipo === 'pago') {
-            msg = `✅𝕊𝔼𝕌 ℙ𝔸𝔾𝔸𝕄𝔼ℕ𝕋𝕆 𝔽𝕆𝕀 ℂ𝕆ℕ𝔽𝕀ℝ𝕄𝔸𝔻𝕆𝕊!!\n\nNome: ${c.nome}\nPlano Familia: R$ ${c.valor.toFixed(2)}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nVence: ${novaDataFormatada}\n\nDivirta-se!!`;
-        } else {
-            msg = `⛔️𝕊𝔼𝕌 ℙ𝔸𝔾𝔸𝕄𝔼ℕ𝕋𝕆 ℕ𝔸𝕆 𝔽𝕆𝕀 ℂ𝕆ℕ𝔽𝕀ℝ𝕄𝔸𝔻𝕆𝕊!!\n\nNome: ${c.nome}\nPlano Familia: R$ ${c.valor.toFixed(2)}\nProvedor: ${c.serv}\nUsuário: ${c.user}\nSenha: ${c.pass}\nUrl: ${c.url}\nVence: ${novaDataFormatada}\n\nDivirta-se!!`;
-        }
-        
-        window.open(`https://wa.me/${c.tel.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`);
-    }
-
-    function updateStatus(i, acao) {
-        const dataAtual = new Date(clientes[i].data);
-        dataAtual.setMonth(dataAtual.getMonth() + 1);
-        clientes[i].data = dataAtual.toISOString().split('T')[0];
-        
-        if(acao === 'pago') {
-            clientes[i].status = 'ativo';
-            sendZap(i, 'pago');
-        } else {
-            clientes[i].status = 'apagar';
-            sendZap(i, 'naopago');
-        }
-        localStorage.setItem('itv_clientes', JSON.stringify(clientes));
-        renderClientes();
-    }
-
-    function filterData(f) { currentFilter = f; renderClientes(); }
-    function softDelete(i) { clientes[i].status = 'deletado'; localStorage.setItem('itv_clientes', JSON.stringify(clientes)); renderClientes(); }
-    function restore(i) { clientes[i].status = 'ativo'; localStorage.setItem('itv_clientes', JSON.stringify(clientes)); renderClientes(); }
-    function hardDelete(i) { if(confirm("Excluir permanentemente?")) { clientes.splice(i, 1); localStorage.setItem('itv_clientes', JSON.stringify(clientes)); renderClientes(); } }
-    function accessPanel(n) { const url = config['p'+n]; if(url) window.open(url); else alert("Cadastre a URL no menu lateral"); }
-
-    function editCliente(i) {
-        document.getElementById('editIndex').value = i;
-        const c = clientes[i];
-        document.getElementById('cNome').value = c.nome;
-        document.getElementById('cUser').value = c.user;
-        document.getElementById('cPass').value = c.pass;
-        document.getElementById('cValor').value = c.valor;
-        document.getElementById('cData').value = c.data;
-        document.getElementById('cServ').value = c.serv;
-        document.getElementById('cUrl').value = c.url;
-        document.getElementById('cTel').value = c.tel;
-        document.getElementById('cObs').value = c.obs;
-        new bootstrap.Modal(document.getElementById('modalCadastro')).show();
-    }
-
-    // Inicialização
-    renderClientes();
-    document.getElementById('cfgMsg').value = config.msg;
-    document.getElementById('url1').value = config.p1;
-    document.getElementById('url2').value = config.p2;
-    document.getElementById('url3').value = config.p3;
+    // ==================== FUNÇÕES EXISTENTES (MANTIDAS) ====================
+    async function loadPublicData() { try { const makeupSnapshot = await db.collection('makeup').orderBy('createdAt', 'desc').get(); listMakeup = []; makeupSnapshot.forEach(doc => listMakeup.push({ id: doc.id, ...doc.data() })); const hairSnapshot = await db.collection('hair').orderBy('createdAt', 'desc').get(); listHair = []; hairSnapshot.forEach(doc => listHair.push({ id: doc.id, ...doc.data() })); const companySnapshot = await db.collection('company').doc('profile').get(); if(companySnapshot.exists) { companyData = companySnapshot.data(); document.getElementById('company-profile-img').src = companyData.img; document.getElementById('company-profile-desc').innerText = companyData.bio; if(document.getElementById('input-img-company')) document.getElementById('input-img-company').value = companyData.img; if(document.getElementById('input-desc-company')) document.getElementById('input-desc-company').value = companyData.bio; } renderMainGrid('makeup-grid', listMakeup); renderMainGrid('hair-grid', listHair); } catch(e){} }
+    function renderMainGrid(gridId, items) { const grid = document.getElementById(gridId); if(!grid) return; grid.innerHTML = ''; items.forEach(item => { grid.innerHTML += `<div class="card"><img src="${item.img}" onclick="openFullscreen('${item.img}')"><div class="card-info"><h3>${item.title}</h3><p>${item.desc}</p><p class="card-price">${item.price}</p></div></div>`; }); }
+    async function loadPrivateData() { if (!currentUser) return; try { const appointmentsSnapshot = await db.collection('appointments').where('status', '==', 'active').get(); listAppointments = []; appointmentsSnapshot.forEach(doc => listAppointments.push({ id: doc.id, ...doc.data() })); const completedSnapshot = await db.collection('appointments').where('status', '==', 'completed').get(); completedAppointments = []; completedSnapshot.forEach(doc => completedAppointments.push({ id: doc.id, ...doc.data() })); const sangriaSnapshot = await db.collection('sangrias').orderBy('data', 'desc').get(); sangrias = []; sangriaSnapshot.forEach(doc => sangrias.push({ id: doc.id, ...doc.data() })); renderAppointmentsList(); renderFinanceiro(); carregarOfertasAdmin(); carregarPercentualCashback(); } catch(e){} }
+    function renderAppointmentsList() { const container = document.getElementById('appointments-list'); if(!container || !currentUser) return; if(listAppointments.length === 0) { container.innerHTML = '<div>Nenhum agendamento ativo.</div>'; return; } listAppointments.sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time)); container.innerHTML = ''; listAppointments.forEach(app => { const formattedDate = app.date.split('-').reverse().join('/'); let locationHtml = (app.type === 'home') ? `<p>🏠 ${app.address} - ${app.neighborhood}</p>` : ''; const phoneClean = app.phone.replace(/\D/g,''); const waLink = `https://wa.me/55${phoneClean}?text=Olá ${app.name}`; container.innerHTML += `<div class="appointment-card"><div class="appointment-card-header"><h5>${app.name}</h5><span class="appointment-badge ${app.type==='home'?'badge-home':'badge-studio'}">${app.type==='home'?'Domicílio':'Estúdio'}</span></div><div><p>📅 ${formattedDate} às ${app.time}</p><p>📞 +55 ${app.phone}</p>${locationHtml}${app.desc?`<div>${app.desc}</div>`:''}${app.cpf ? `<div>🔑 CPF: ${app.cpf}</div>` : ''}</div><div class="appointment-actions"><button class="mini-btn btn-wa" onclick="window.open('${waLink}','_blank')"><i class="fab fa-whatsapp"></i> WhatsApp</button><button class="mini-btn btn-confirm" onclick="confirmarAgendamento('${app.id}')"><i class="fas fa-check-circle"></i> Confirmar</button><button class="mini-btn btn-edit-app" onclick="editarAgendamento('${app.id}')"><i class="fas fa-edit"></i> Editar</button><button class="mini-btn btn-finish" onclick="concluirAgendamento('${app.id}')"><i class="fas fa-dollar-sign"></i> Concluir</button></div></div>`; }); }
+    async function confirmarAgendamento(id) { if(!currentUser) return; const app = listAppointments.find(a => a.id === id); if(!app) return; const formatted = app.date.split('-').reverse().join('/'); const msg = `Olá sou a Lanny, seu agendamento para ${formatted} às ${app.time} foi CONFIRMADO!`; const phoneClean = app.phone.replace(/\D/g,''); window.open(`https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`, '_blank'); }
+    async function editarAgendamento(id) { if(!currentUser){ alert('Login necessário'); return; } const app = listAppointments.find(a => a.id === id); if(!app) return; let novoValor = prompt("Valor do serviço (R$):", app.valor || ""); if(novoValor !== null) app.valor = novoValor.replace(',','.'); let novoNome = prompt("Nome:", app.name); if(novoNome) app.name = novoNome; let novaData = prompt("Data (AAAA-MM-DD):", app.date); if(novaData) app.date = novaData; let novaHora = prompt("Horário:", app.time); if(novaHora) app.time = novaHora; let novoPhone = prompt("WhatsApp (apenas números):", app.phone); if(novoPhone) app.phone = novoPhone; let novoCpf = prompt("CPF (apenas números, opcional):", app.cpf || ""); if(novoCpf !== null) app.cpf = novoCpf.replace(/\D/g,'') || null; await db.collection('appointments').doc(id).update({ valor: app.valor, name: app.name, date: app.date, time: app.time, phone: app.phone, cpf: app.cpf }); renderAppointmentsList(); renderFinanceiro(); alert("Agendamento atualizado!"); }
+    async function concluirAgendamento(id) { if(!currentUser) return; const app = listAppointments.find(a => a.id === id); if(!app) return; let valorFinal = app.valor ? parseFloat(app.valor) : 0; if(!valorFinal && app.valor === undefined) { const valorDigitado = prompt("Informe o valor recebido (R$):", "0"); if(valorDigitado === null) return; valorFinal = parseFloat(valorDigitado.replace(',','.')) || 0; } await db.collection('appointments').doc(id).update({ status: 'completed', valor: valorFinal, dataConclusao: new Date().toISOString().slice(0,10) }); completedAppointments.push({ ...app, valor: valorFinal, status:'completed' }); listAppointments = listAppointments.filter(a => a.id !== id); renderAppointmentsList(); renderFinanceiro(); // Cashback
+        if(app.cpf) { const percentual = await getCashbackPercent(); const cashback = valorFinal * (percentual / 100); if(cashback > 0) { await adicionarCashbackCliente(app.cpf, cashback, `Cashback de ${percentual}% sobre serviço R$ ${valorFinal.toFixed(2)}`); alert(`Serviço concluído! Cliente ganhou R$ ${cashback.toFixed(2)} de cashback.`); } } else alert("Serviço concluído (sem CPF, não acumulou cashback)."); }
+    async function getCashbackPercent() { const configDoc = await db.collection('config').doc('cashback').get(); if(configDoc.exists) return configDoc.data().percentual || 5; else return 5; }
+    async function carregarPercentualCashback() { if(!currentUser) return; const configDoc = await db.collection('config').doc('cashback').get(); let perc = 5; if(configDoc.exists) perc = configDoc.data().percentual; document.getElementById('cashback-percent').value = perc; }
+    async function adicionarCashbackCliente(cpf, valor, motivo) { const cpfLimpo = cpf.replace(/\D/g,''); const clienteRef = db.collection('clientes').doc(cpfLimpo); const doc = await clienteRef.get(); let saldoAtual = 0; if(doc.exists) saldoAtual = doc.data().saldoCashback || 0; const novoSaldo = saldoAtual + valor; const atividade = { tipo: 'ganho', pontos: valor, descricao: motivo, data: new Date().toISOString() }; if(doc.exists) { await clienteRef.update({ saldoCashback: novoSaldo, historico: firebase.firestore.FieldValue.arrayUnion(atividade) }); } else { await clienteRef.set({ cpf: cpfLimpo, saldoCashback: valor, historico: [atividade] }); } }
+    async function processBooking() { const name = document.getElementById('booking-name').value.trim(); const date = document.getElementById('booking-date').value; const time = document.getElementById('booking-time').value; const phone = document.getElementById('booking-phone').value.trim(); const type = document.getElementById('booking-type').value; const address = document.getElementById('booking-address').value.trim(); const neighborhood = document.getElementById('booking-neighborhood').value.trim(); const desc = document.getElementById('booking-desc').value.trim(); const cpf = document.getElementById('booking-cpf').value.trim(); if(!name || !date || !time || !phone) { alert("Preencha os obrigatórios"); return; } if(type === 'home' && (!address || !neighborhood)) { alert("Endereço completo"); return; } const newBooking = { name, date, time, phone, type, address, neighborhood, desc, cpf: cpf || null, valor: null, status: 'active', createdAt: new Date() }; const docRef = await db.collection('appointments').add(newBooking); if(currentUser) { listAppointments.push({ id: docRef.id, ...newBooking }); renderAppointmentsList(); } alert("Agendamento solicitado!"); document.getElementById('booking-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); toggleFixedButtonsVisibility(true); window.open(`https://wa.me/558599415246?text=${encodeURIComponent("Olá Lanny, acabei de fazer um Agendamento no App!!")}`, '_blank'); }
+    async function saveCompanyChanges() { if(!currentUser){alert('Login necessário');return;} const img = document.getElementById('input-img-company').value; const bio = document.getElementById('input-desc-company').value; const percCash = parseFloat(document.getElementById('cashback-percent').value); await db.collection('company').doc('profile').set({ img, bio }); await db.collection('config').doc('cashback').set({ percentual: percCash }); companyData = { img, bio }; document.getElementById('company-profile-img').src = img; document.getElementById('company-profile-desc').innerText = bio; alert("Salvo!"); navigateToMain(); }
+    async function saveMakeupChanges() { if(!currentUser){alert('Login necessário');return;} const id = document.getElementById('edit-make-id').value; const img = document.getElementById('input-img-make1').value; const title = document.getElementById('input-title-make1').value; const desc = document.getElementById('input-desc-make1').value; let price = document.getElementById('input-price-make1').value; if(!price.toLowerCase().includes('consulta') && !price.includes('R$')) price = "R$ " + price; if(id) { await db.collection('makeup').doc(id).update({ img, title, desc, price }); const item = listMakeup.find(i => i.id === id); if(item) { item.img = img; item.title = title; item.desc = desc; item.price = price; } } else { const newItem = { img, title, desc, price, createdAt: new Date() }; const docRef = await db.collection('makeup').add(newItem); listMakeup.push({ id: docRef.id, ...newItem }); } document.getElementById('edit-make-id').value = ''; clearMakeFields(); renderMainGrid('makeup-grid', listMakeup); renderManagerList('manager-makeup-list', listMakeup, 'make'); alert("Salvo"); navigateToMain(); }
+    async function saveHairChanges() { if(!currentUser){alert('Login necessário');return;} const id = document.getElementById('edit-hair-id').value; const img = document.getElementById('input-img-hair1').value; const title = document.getElementById('input-title-hair1').value; const desc = document.getElementById('input-desc-hair1').value; let price = document.getElementById('input-price-hair1').value; if(!price.toLowerCase().includes('consulta') && !price.includes('R$')) price = "R$ " + price; if(id) { await db.collection('hair').doc(id).update({ img, title, desc, price }); const item = listHair.find(i => i.id === id); if(item) { item.img = img; item.title = title; item.desc = desc; item.price = price; } } else { const newItem = { img, title, desc, price, createdAt: new Date() }; const docRef = await db.collection('hair').add(newItem); listHair.push({ id: docRef.id, ...newItem }); } clearHairFields(); renderMainGrid('hair-grid', listHair); renderManagerList('manager-hair-list', listHair, 'hair'); alert("Salvo"); navigateToMain(); }
+    function renderManagerList(managerId, items, type) { const list = document.getElementById(managerId); if(!list) return; list.innerHTML = ''; items.forEach(item => { list.innerHTML += `<div class="manager-item"><div style="display:flex; gap:8px; align-items:center;"><img src="${item.img}" width="50" height="50" style="object-fit:cover; border-radius:8px;"><div><h5>${item.title}</h5><p>${item.price}</p><p style="font-size:10px;">${item.desc ? item.desc.substring(0,30) : ''}</p></div></div><div><button class="action-btn edit" style="background:var(--edit-color); border:none; color:white; padding:5px 10px; border-radius:20px; margin-right:5px;" onclick="startEdit('${type}','${item.id}')">Editar</button><button class="action-btn delete" style="background:var(--danger-color); border:none; color:white; padding:5px 10px; border-radius:20px;" onclick="deletePost('${type}','${item.id}')">Deletar</button></div></div>`; }); }
+    function startEdit(type, id) { if(type === 'make') { const item = listMakeup.find(i => i.id === id); document.getElementById('edit-make-id').value = item.id; document.getElementById('input-img-make1').value = item.img; document.getElementById('input-title-make1').value = item.title; document.getElementById('input-desc-make1').value = item.desc; document.getElementById('input-price-make1').value = item.price.replace("R$ ", ""); switchPanelTab({currentTarget: document.querySelector(".panel-tab-btn[onclick*='panel-make']")}, 'panel-make'); } else { const item = listHair.find(i => i.id === id); document.getElementById('edit-hair-id').value = item.id; document.getElementById('input-img-hair1').value = item.img; document.getElementById('input-title-hair1').value = item.title; document.getElementById('input-desc-hair1').value = item.desc; document.getElementById('input-price-hair1').value = item.price.replace("R$ ", ""); switchPanelTab({currentTarget: document.querySelector(".panel-tab-btn[onclick*='panel-hair']")}, 'panel-hair'); } }
+    async function deletePost(type, id) { if(!currentUser){alert('Login necessário');return;} if(confirm("Deletar?")) { if(type === 'make') { await db.collection('makeup').doc(id).delete(); listMakeup = listMakeup.filter(i => i.id !== id); renderMainGrid('makeup-grid', listMakeup); renderManagerList('manager-makeup-list', listMakeup, 'make'); } else { await db.collection('hair').doc(id).delete(); listHair = listHair.filter(i => i.id !== id); renderMainGrid('hair-grid', listHair); renderManagerList('manager-hair-list', listHair, 'hair'); } } }
+    function clearMakeFields() { document.getElementById('input-img-make1').value = ''; document.getElementById('input-title-make1').value = ''; document.getElementById('input-desc-make1').value = ''; document.getElementById('input-price-make1').value = ''; }
+    function clearHairFields() { document.getElementById('input-img-hair1').value = ''; document.getElementById('input-title-hair1').value = ''; document.getElementById('input-desc-hair1').value = ''; document.getElementById('input-price-hair1').value = ''; }
+    async function registrarSangria() { if(!currentUser){alert('Login necessário');return;} const valor = parseFloat(document.getElementById('sangria-valor').value); const desc = document.getElementById('sangria-desc').value; if(isNaN(valor) || valor <= 0) { alert("Valor inválido"); return; } const newSangria = { valor, desc: desc || "Retirada", data: new Date().toISOString().slice(0,10) }; const docRef = await db.collection('sangrias').add(newSangria); sangrias.push({ id: docRef.id, ...newSangria }); document.getElementById('sangria-valor').value = ''; document.getElementById('sangria-desc').value = ''; renderFinanceiro(); }
+    async function deletarSangria(id) { if(!currentUser){alert('Login necessário');return;} if(confirm("Excluir sangria?")) { await db.collection('sangrias').doc(id).delete(); sangrias = sangrias.filter(s => s.id !== id); renderFinanceiro(); } }
+    async function deletarConcluido(id) { if(!currentUser){alert('Login necessário');return;} if(confirm("Deletar este serviço concluído?")) { await db.collection('appointments').doc(id).delete(); completedAppointments = completedAppointments.filter(c => c.id !== id); renderFinanceiro(); } }
+    function renderFinanceiro() { if(!currentUser) return; const monthFilter = document.getElementById('finance-month-filter')?.value || ''; let filteredCompleted = [...completedAppointments]; if(monthFilter) filteredCompleted = filteredCompleted.filter(c => c.date && c.date.startsWith(monthFilter)); let totalMes = filteredCompleted.reduce((sum,c) => sum + (c.valor || 0), 0); const sangriasFiltradas = sangrias.filter(s => s.data && (!monthFilter || s.data.startsWith(monthFilter))); const totalSangrias = sangriasFiltradas.reduce((s,item) => s + item.valor, 0); const saldoLiquido = totalMes - totalSangrias; const totalEl = document.getElementById('total-receita-mes'); if(totalEl) totalEl.innerHTML = `💰 Total Bruto: R$ ${totalMes.toFixed(2)} | 🧾 Sangrias: R$ ${totalSangrias.toFixed(2)}<br>📌 Saldo Líquido: R$ ${saldoLiquido.toFixed(2)}`; const sangriaDiv = document.getElementById('lista-sangrias'); if(sangriaDiv) { sangriaDiv.innerHTML = `<strong>Histórico Sangrias:</strong>`; sangriasFiltradas.forEach(s => { sangriaDiv.innerHTML += `<div style="background:#fff; margin:5px 0; padding:8px; border-radius:8px;">R$ ${s.valor.toFixed(2)} - ${s.desc || 'Sem desc'} (${s.data}) <button class="mini-btn" style="background:gray;" onclick="deletarSangria('${s.id}')">🗑️</button></div>`; }); } const completedDiv = document.getElementById('completed-list-finance'); if(completedDiv) { completedDiv.innerHTML = `<strong>Serviços finalizados (mês selecionado):</strong>`; filteredCompleted.forEach(c => { const dateBr = c.date.split('-').reverse().join('/'); completedDiv.innerHTML += `<div class="completed-item"><div><b>${c.name}</b> - ${dateBr} ${c.time}</div><div>💰 R$ ${(c.valor || 0).toFixed(2)}</div><div class="appointment-actions" style="margin-top:6px;"><button class="mini-btn btn-wa" onclick="enviarComprovante('${c.id}')"><i class="fas fa-receipt"></i> Comprovante</button><button class="mini-btn" style="background:red;" onclick="deletarConcluido('${c.id}')">Deletar</button></div></div>`; }); } }
+    function enviarComprovante(id) { const item = completedAppointments.find(c => c.id === id); if(!item) return; const dataFormat = item.date.split('-').reverse().join('/'); const msg = `🧾 COMPROVANTE\nCliente: ${item.name}\nData: ${dataFormat} às ${item.time}\nValor: R$ ${(item.valor || 0).toFixed(2)}\nObrigada!`; const phoneClean = item.phone.replace(/\D/g,''); window.open(`https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`, '_blank'); }
+    // Carteira Cashback
+    async function carregarOfertas() { const snap = await db.collection('ofertas').get(); ofertas = []; snap.forEach(doc => ofertas.push({ id: doc.id, ...doc.data() })); }
+    async function consultarSaldoCashback() { const cpfInput = document.getElementById('cpf-consulta').value.replace(/\D/g,''); if(!cpfInput || cpfInput.length !== 11) { alert("Digite um CPF válido com 11 números"); return; } const doc = await db.collection('clientes').doc(cpfInput).get(); let saldo = 0; let historico = []; if(doc.exists) { saldo = doc.data().saldoCashback || 0; historico = doc.data().historico || []; } await carregarOfertas(); const area = document.getElementById('meus-pontos-area'); area.style.display = 'block'; document.getElementById('consulta-inicial').style.display = 'none'; area.innerHTML = `<div class="points-card"><h3>👤 Meu Cashback</h3><p>CPF: ${cpfInput}</p><div class="points-balance">R$ ${saldo.toFixed(2)}</div><p style="font-size:0.75rem;">Use no próximo serviço ou resgate ofertas!</p></div><div class="points-card"><h4>🎁 Mural de Ofertas</h4><div id="mural-ofertas"></div></div><div class="points-card"><h4>📜 Atividades Recentes</h4><div id="lista-atividades"></div></div>`; const muralDiv = document.getElementById('mural-ofertas'); if(ofertas.length === 0) muralDiv.innerHTML = '<p>Nenhuma oferta disponível.</p>'; else { muralDiv.innerHTML = ''; ofertas.forEach(ofer => { muralDiv.innerHTML += `<div class="offer-item"><img src="${ofer.img || 'https://via.placeholder.com/70'}" class="offer-img"><div class="offer-info"><div class="offer-title">${ofer.titulo}</div><div class="offer-points">R$ ${ofer.pontos.toFixed(2)}</div><p style="font-size:0.7rem;">${ofer.desc}</p></div><button class="btn-resgatar" onclick="resgatarOfertaCashback('${cpfInput}', '${ofer.id}', ${ofer.pontos}, '${ofer.titulo}')">Resgatar</button></div>`; }); } const atividadesDiv = document.getElementById('lista-atividades'); if(historico.length === 0) atividadesDiv.innerHTML = '<p>Nenhuma atividade.</p>'; else { atividadesDiv.innerHTML = ''; historico.slice().reverse().slice(0,10).forEach(act => { const classe = act.tipo === 'ganho' ? 'ponto-ganho' : 'ponto-resgate'; const sinal = act.tipo === 'ganho' ? '+' : '-'; atividadesDiv.innerHTML += `<div class="atividade-item"><span>${act.descricao}</span><span class="${classe}">${sinal} R$ ${act.pontos.toFixed(2)}</span><span>${new Date(act.data).toLocaleDateString()}</span></div>`; }); } }
+    async function resgatarOfertaCashback(cpf, ofertaId, custo, titulo) { if(confirm(`Resgatar "${titulo}" por R$ ${custo.toFixed(2)} do seu cashback?`)) { const clienteRef = db.collection('clientes').doc(cpf); const clienteDoc = await clienteRef.get(); if(!clienteDoc.exists || clienteDoc.data().saldoCashback < custo) { alert("Saldo insuficiente!"); return; } const novoSaldo = clienteDoc.data().saldoCashback - custo; const atividade = { tipo: 'resgate', pontos: custo, descricao: `Resgate: ${titulo}`, data: new Date().toISOString() }; await clienteRef.update({ saldoCashback: novoSaldo, historico: firebase.firestore.FieldValue.arrayUnion(atividade) }); alert(`Resgate realizado! Novo saldo: R$ ${novoSaldo.toFixed(2)}`); consultarSaldoCashback(); } }
+    async function cadastrarOferta() { if(!currentUser) { alert("Login necessário"); return; } const titulo = document.getElementById('oferta-titulo').value.trim(); const desc = document.getElementById('oferta-desc').value.trim(); const pontos = parseFloat(document.getElementById('oferta-pontos').value); const img = document.getElementById('oferta-img').value.trim() || "https://cdn-icons-png.flaticon.com/512/2331/2331966.png"; if(!titulo || isNaN(pontos)) { alert("Preencha título e valor em R$"); return; } await db.collection('ofertas').add({ titulo, desc, pontos, img, createdAt: new Date() }); alert("Oferta cadastrada!"); document.getElementById('oferta-titulo').value = ''; document.getElementById('oferta-desc').value = ''; document.getElementById('oferta-pontos').value = ''; carregarOfertasAdmin(); }
+    async function carregarOfertasAdmin() { if(!currentUser) return; const snap = await db.collection('ofertas').get(); const ofertasAdmin = []; snap.forEach(doc => ofertasAdmin.push({ id: doc.id, ...doc.data() })); const listaDiv = document.getElementById('lista-ofertas-admin'); if(!listaDiv) return; listaDiv.innerHTML = '<h4>Ofertas Disponíveis</h4>'; ofertasAdmin.forEach(o => { listaDiv.innerHTML += `<div class="manager-item"><div><strong>${o.titulo}</strong> - R$ ${o.pontos.toFixed(2)}</div><button class="mini-btn" style="background:red;" onclick="deletarOferta('${o.id}')">Deletar</button></div>`; }); }
+    async function deletarOferta(id) { if(confirm("Excluir oferta?")) { await db.collection('ofertas').doc(id).delete(); carregarOfertasAdmin(); } }
+    function abrirCarteira() { toggleSettingsMenu(); document.getElementById('main-screen').classList.remove('active'); document.getElementById('carteira-screen').classList.add('active'); toggleFixedButtonsVisibility(false); document.getElementById('meus-pontos-area').style.display = 'none'; document.getElementById('consulta-inicial').style.display = 'block'; document.getElementById('cpf-consulta').value = ''; }
+    function navigateToMainFromCarteira() { document.getElementById('carteira-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); toggleFixedButtonsVisibility(true); }
+    // Auth e navegação
+    auth.onAuthStateChanged(async (user) => { currentUser = user; updateLoginLogoutMenu(); if(user) { await loadPrivateData(); if(document.getElementById('panel-screen').classList.contains('active')){ renderAppointmentsList(); renderFinanceiro(); carregarOfertasAdmin(); carregarPercentualCashback(); } } else { listAppointments = []; completedAppointments = []; sangrias = []; if(document.getElementById('panel-screen').classList.contains('active')) navigateToMain(); } });
+    async function loginFirebase() { const email = document.getElementById('login-email').value.trim(); const password = document.getElementById('login-password').value.trim(); const errorDiv = document.getElementById('login-error-msg'); if(!email || !password) { errorDiv.innerText = 'Preencha e-mail e senha.'; return; } try { await auth.signInWithEmailAndPassword(email, password); document.getElementById('login-modal').style.display = 'none'; document.getElementById('login-email').value = ''; document.getElementById('login-password').value = ''; errorDiv.innerText = ''; toggleSettingsMenu(); navigateToPanel(); } catch(err) { errorDiv.innerText = 'Erro: ' + (err.message || 'Credenciais inválidas.'); } }
+    async function logoutFirebase() { await auth.signOut(); toggleSettingsMenu(); alert('Você saiu do painel.'); if(document.getElementById('panel-screen').classList.contains('active')) navigateToMain(); }
+    function updateLoginLogoutMenu() { const container = document.getElementById('dynamic-login-logout'); if(!container) return; if(currentUser) { container.innerHTML = `<div class="panel-trigger-btn panel-access-btn" onclick="navigateToPanel()">👑 PAINEL</div><div class="panel-trigger-btn" onclick="logoutFirebase()">🚪 SAIR</div>`; } else { container.innerHTML = `<div class="panel-trigger-btn" onclick="abrirModalLogin()">🔐 LOGIN</div>`; } }
+    function abrirModalLogin() { toggleSettingsMenu(); document.getElementById('login-modal').style.display = 'flex'; }
+    window.onclick = function(e) { const modal = document.getElementById('login-modal'); if(e.target === modal) modal.style.display = 'none'; }
+    function openTab(evt, tabName) { document.querySelectorAll('.catalog-section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.getElementById(tabName).classList.add('active'); evt.currentTarget.classList.add('active'); }
+    function switchPanelTab(evt, sectionId) { document.querySelectorAll('.panel-section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.panel-tab-btn').forEach(b => b.classList.remove('active')); document.getElementById(sectionId).classList.add('active'); evt.currentTarget.classList.add('active'); if(sectionId === 'panel-finance') renderFinanceiro(); if(sectionId === 'panel-ofertas') carregarOfertasAdmin(); if(sectionId === 'panel-company') carregarPercentualCashback(); }
+    function toggleSettingsMenu() { document.getElementById('settings-drawer').classList.toggle('open'); document.getElementById('drawer-overlay').style.display = document.getElementById('settings-drawer').classList.contains('open') ? 'block' : 'none'; }
+    function navigateToPanel() { if(!currentUser) { alert('Faça login no menu Ajustes.'); toggleSettingsMenu(); return; } document.getElementById('main-screen').classList.remove('active'); document.getElementById('panel-screen').classList.add('active'); toggleFixedButtonsVisibility(false); renderAppointmentsList(); renderFinanceiro(); carregarOfertasAdmin(); carregarPercentualCashback(); }
+    function navigateToMain() { document.getElementById('panel-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); toggleFixedButtonsVisibility(true); }
+    function navigateToBooking() { document.getElementById('main-screen').classList.remove('active'); document.getElementById('booking-screen').classList.add('active'); toggleFixedButtonsVisibility(false); }
+    function navigateToMainFromBooking() { document.getElementById('booking-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); toggleFixedButtonsVisibility(true); }
+    function navigateToAboutMe() { toggleSettingsMenu(); document.getElementById('main-screen').classList.remove('active'); document.getElementById('aboutme-screen').classList.add('active'); toggleFixedButtonsVisibility(false); }
+    function navigateToMainFromAbout() { document.getElementById('aboutme-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); toggleFixedButtonsVisibility(true); }
+    function toggleFixedButtonsVisibility(show) { const b = document.getElementById('fixed-booking-btn'); const r = document.getElementById('fixed-buttons-right'); if(show) { b.classList.remove('hidden-fixed'); r.classList.remove('hidden-fixed'); } else { b.classList.add('hidden-fixed'); r.classList.add('hidden-fixed'); } }
+    function maskPhone(input) { let v = input.value.replace(/\D/g,""); if(v.length > 11) v = v.substring(0,11); if(v.length > 6) input.value = `(${v.substring(0,2)}) ${v.substring(2,7)}-${v.substring(7,11)}`; else if(v.length > 2) input.value = `(${v.substring(0,2)}) ${v.substring(2)}`; else input.value = v; }
+    function toggleDeliveryFields() { document.getElementById('delivery-fields').style.display = document.getElementById('booking-type').value === 'home' ? 'block' : 'none'; }
+    function openFullscreen(src) { document.getElementById('lightbox-img').src = src; document.getElementById('lightbox-modal').style.display = 'flex'; }
+    function closeFullscreen() { document.getElementById('lightbox-modal').style.display = 'none'; }
+    function abrirGaleria(tipo) { const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.onchange = function(e) { const file = e.target.files[0]; if(file) { const reader = new FileReader(); reader.onload = function(event) { const dataURL = event.target.result; if(tipo === 'make') document.getElementById('input-img-make1').value = dataURL; if(tipo === 'hair') document.getElementById('input-img-hair1').value = dataURL; if(tipo === 'company') document.getElementById('input-img-company').value = dataURL; }; reader.readAsDataURL(file); } }; input.click(); }
+    window.onload = function() { document.getElementById('drawer-overlay').addEventListener('click', () => toggleSettingsMenu()); toggleFixedButtonsVisibility(true); if(document.getElementById('finance-month-filter')) document.getElementById('finance-month-filter').value = new Date().toISOString().slice(0,7); loadPublicData(); updateLoginLogoutMenu(); carregarOfertas(); };
 </script>
 </body>
 </html>
