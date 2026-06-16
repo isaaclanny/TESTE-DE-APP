@@ -435,7 +435,7 @@
             cursor: pointer;
         }
 
-        /* BARRA INFERIOR */
+        /* BARRA INFERIOR - apenas 3 botões: Contas do Mês, Calculadora, Lista de Compras */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -614,7 +614,7 @@
         <div id="bills-container"></div>
     </div>
 
-    <!-- SEÇÃO LISTA DE COMPRAS (com valor unitário e ocultação de botões após pagamento) -->
+    <!-- SEÇÃO LISTA DE COMPRAS -->
     <div id="shopping-section" class="shopping-container" style="display: none;">
         <div style="padding: 20px 16px;">
             <div style="display:flex; justify-content:space-between; align-items:center;"><h2>🛒 Lista de Compras</h2><button onclick="showMainApp()" class="btn-small bg-lilas">Voltar</button></div>
@@ -662,11 +662,9 @@
         </div>
     </div>
 
-    <!-- BARRA INFERIOR -->
+    <!-- BARRA INFERIOR - apenas 3 botões: Contas do Mês, Calculadora, Lista de Compras -->
     <div class="bottom-nav" id="bottom-nav" style="display: none;">
-        <button class="nav-item active" onclick="showMainApp()">🏠 Início</button>
-        <button class="nav-item" onclick="scrollToBills()">📋 Registros</button>
-        <button class="nav-item" onclick="scrollToPlanning()">📊 Planejado</button>
+        <button class="nav-item active" onclick="showMainApp()">📆 Contas do Mês</button>
         <button class="nav-item" id="btnCalculatorNav" onclick="showCalculator()">🧮 Calculadora</button>
         <button class="nav-item" id="btnShoppingNav" onclick="showShoppingList()">🛍️ Lista de Compras</button>
     </div>
@@ -830,14 +828,18 @@
         function filterType(t){ currentFilter=t; renderBills();}
         function changeMonthAndRender(){ renderBills(); disableSalaryEditMode(); }
         function scrollToBills(){ document.getElementById('bills-container').scrollIntoView({behavior:'smooth'}); showMainApp(); }
-        function scrollToPlanning(){ document.querySelector('.admin-card').scrollIntoView({behavior:'smooth'}); showMainApp(); }
-        function showMainApp(){ document.getElementById('main-app').style.display='block'; document.getElementById('shopping-section').style.display='none'; document.getElementById('calculator-section').style.display='none'; setActiveNav('inicio'); }
+        function showMainApp(){ document.getElementById('main-app').style.display='block'; document.getElementById('shopping-section').style.display='none'; document.getElementById('calculator-section').style.display='none'; setActiveNav('main'); }
         function showShoppingList(){ document.getElementById('main-app').style.display='none'; document.getElementById('shopping-section').style.display='block'; document.getElementById('calculator-section').style.display='none'; setActiveNav('shopping'); renderListaCompras(); }
         function showCalculator(){ document.getElementById('main-app').style.display='none'; document.getElementById('shopping-section').style.display='none'; document.getElementById('calculator-section').style.display='block'; setActiveNav('calculator'); }
-        function setActiveNav(active){ document.querySelectorAll('.nav-item').forEach(btn=>btn.classList.remove('active')); if(active==='inicio') document.querySelector('.nav-item:first-child').classList.add('active'); else if(active==='shopping') document.getElementById('btnShoppingNav').classList.add('active'); else if(active==='calculator') document.getElementById('btnCalculatorNav').classList.add('active'); }
+        function setActiveNav(active){
+            document.querySelectorAll('.nav-item').forEach(btn=>btn.classList.remove('active'));
+            if(active==='main') document.querySelector('.bottom-nav .nav-item:first-child').classList.add('active');
+            else if(active==='shopping') document.getElementById('btnShoppingNav').classList.add('active');
+            else if(active==='calculator') document.getElementById('btnCalculatorNav').classList.add('active');
+        }
         function showToast(msg){ let toast=document.createElement('div'); toast.className='toast-msg'; toast.innerText=msg; document.body.appendChild(toast); setTimeout(()=>toast.remove(), 2000); }
 
-        // ==================== LISTA DE COMPRAS (com valor unitário e ocultação de botões) ====================
+        // ==================== LISTA DE COMPRAS ====================
         async function saveShoppingData(){ if(!currentUser) return; await db.collection('users').doc(currentUser.uid).collection('shopping').doc('data').set({ compras, saldosMensais }); }
         function renderListaCompras(filtro='todos'){ 
             const mes=document.getElementById('filtro-mes').value; 
@@ -861,7 +863,6 @@
                 if(filtro==='n-pago' && item.pago) return; 
                 const div=document.createElement('div'); 
                 div.className=`item-compra ${item.pago?'pago':'pendente'}`; 
-                // Exibe nome, quantidade, unidade, valor unitário e total
                 div.innerHTML = `
                     <div style="margin-bottom:6px;"><strong>${item.nome}</strong></div>
                     <div style="font-size:0.85rem; display:flex; justify-content:space-between; flex-wrap:wrap;">
