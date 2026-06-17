@@ -3,415 +3,1687 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LoveMatch - Encontre seu Par</title>
-    <!-- Ícones -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>AdultTube - Conteúdo +18</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         :root {
-            --primary: #fe3c72;
-            --secondary: #ff655b;
-            --nope: #ec5e6f;
-            --like: #4cca93;
-            --bg: #f0f2f5;
-            --card-bg: #ffffff;
+            --primary: #ff2d55;
+            --bg-dark: #000000;
+            --bg-card: #111111;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent: #ff6b81;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        
         body {
-            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
             height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            touch-action: none; /* Previne scroll durante o swipe */
+            width: 100vw;
         }
 
-        /* Header */
-        header {
-            padding: 15px;
-            text-align: center;
-            background: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            z-index: 10;
-        }
-        header h1 {
-            background: linear-gradient(to right, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-size: 1.8rem;
-            font-weight: 800;
-        }
-
-        /* Área dos Cards */
-        #card-container {
-            flex: 1;
-            position: relative;
-            display: flex;            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            perspective: 1000px;
-        }
-
-        .card {
-            position: absolute;
-            width: 90vw;
-            max-width: 400px;
-            height: 65vh;
-            max-height: 600px;
-            background: var(--card-bg);
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-            overflow: hidden;
-            cursor: grab;
-            transition: transform 0.3s ease, opacity 0.3s ease;
-            will-change: transform;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card:active { cursor: grabbing; }
-
-        .card-image {
-            flex: 1;
-            background-size: cover;
-            background-position: center;
-            position: relative;
-        }
-
-        .card-info {
-            padding: 20px;
-            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            color: white;
-        }
-
-        .card-info h2 { font-size: 1.8rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
-        .card-info p { font-size: 1rem; opacity: 0.9; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
-
-        /* Selos de Like/Nope */
-        .stamp {
-            position: absolute;
-            top: 40px;
-            padding: 5px 15px;
-            border: 4px solid;            border-radius: 10px;
-            font-size: 2rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            opacity: 0;
-            transform: rotate(-15deg);
-            z-index: 5;
-        }
-        .stamp-like { left: 40px; color: var(--like); border-color: var(--like); transform: rotate(-15deg); }
-        .stamp-nope { right: 40px; color: var(--nope); border-color: var(--nope); transform: rotate(15deg); }
-
-        /* Botões de Ação */
-        .actions {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            padding: 20px;
-            background: white;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
-        }
-
-        .action-btn {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            border: none;
-            background: white;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            font-size: 1.5rem;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .action-btn:hover { transform: scale(1.1); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
-        .btn-nope { color: var(--nope); }
-        .btn-like { color: var(--like); }
-        .btn-super { color: #3fa4fa; width: 50px; height: 50px; font-size: 1.2rem; margin-top: 5px; }
-
-        /* Modal de Match */
-        #match-modal {
+        /* Age Verification Modal */
+        .age-modal {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
-            display: none;
-            flex-direction: column;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
             justify-content: center;
-            align-items: center;            z-index: 100;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .age-modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;            max-width: 400px;
+            width: 100%;
+            border: 1px solid #333;
+        }
+
+        .age-modal-content h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .age-modal-content p {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .age-modal-content button {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+
+        .age-modal-content button:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-enter {
+            background: var(--primary);
             color: white;
+        }
+
+        .btn-leave {
+            background: #333;
+            color: white;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--bg-dark);
+            display: none;
+            align-items: center;            justify-content: center;
+            z-index: 9000;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 380px;
             text-align: center;
         }
-        #match-modal.active { display: flex; animation: fadeIn 0.5s; }
-        #match-modal h2 { font-size: 3rem; font-family: 'Brush Script MT', cursive; color: var(--like); margin-bottom: 20px; transform: rotate(-5deg); }
-        .match-btn {
-            margin-top: 30px;
-            padding: 15px 40px;
+
+        .login-container h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .login-container .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .login-container input:focus {
+            border-color: var(--primary);
+        }
+
+        .login-container .btn-login {
+            width: 100%;
+            padding: 15px;
             background: var(--primary);
             color: white;
             border: none;
-            border-radius: 30px;
+            border-radius: 12px;
             font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;            transition: opacity 0.3s;
+        }
+
+        .login-container .btn-login:hover {
+            opacity: 0.9;
+        }
+
+        .login-container .btn-register {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .login-container .switch-form {
+            color: var(--text-secondary);
+            margin-top: 20px;
+        }
+
+        .login-container .switch-form a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Video Feed */
+        .video-feed {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .video-feed::-webkit-scrollbar {
+            display: none;
+        }
+
+        .video-card {
+            height: 100vh;
+            width: 100%;            scroll-snap-align: start;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        .video-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 70px;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        }
+
+        .video-user {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .video-user img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .video-user .username {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .video-description {
+            font-size: 0.9rem;
+            color: #ddd;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .video-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .video-tags span {
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        /* Side Actions */
+        .side-actions {
+            position: absolute;
+            right: 12px;
+            bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.9);
+        }
+
+        .action-btn i {
+            font-size: 1.8rem;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .action-btn .count {
+            font-size: 0.75rem;
+            color: white;
+            margin-top: 4px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .action-btn.liked i {
+            color: var(--primary);        }
+
+        .action-btn .avatar-container {
+            position: relative;
+        }
+
+        .action-btn .avatar-container img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid white;
+            object-fit: cover;
+        }
+
+        .action-btn .follow-badge {
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            border-top: 1px solid #222;
+            z-index: 1000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;            color: var(--text-secondary);
+            font-size: 0.7rem;
+            transition: color 0.3s;
+            padding: 5px 15px;
+        }
+
+        .nav-item.active {
+            color: white;
+        }
+
+        .nav-item i {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        .nav-item.upload-btn {
+            position: relative;
+        }
+
+        .nav-item.upload-btn i {
+            background: var(--primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        /* Upload Modal */
+        .upload-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            padding: 20px;
+        }
+
+        .upload-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .upload-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .upload-area {
+            border: 2px dashed #444;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+        }
+
+        .upload-container input[type="text"],
+        .upload-container textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            background: #1a1a1a;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .upload-container textarea {
+            height: 80px;
+            resize: none;
+        }
+
+        .upload-container input:focus,
+        .upload-container textarea:focus {            border-color: var(--primary);
+        }
+
+        .upload-container .btn-upload {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
         }
 
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* Estado vazio */
-        .empty-state {
-            text-align: center;
-            color: #888;
-            padding: 40px;
+        .upload-container .btn-close {
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid #333;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 10px;
         }
-        .empty-state i { font-size: 4rem; margin-bottom: 20px; color: #ddd; }
+
+        /* Profile Page */
+        .profile-page {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--bg-dark);
+            display: none;
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .profile-header {
+            padding: 60px 20px 20px;
+            text-align: center;
+        }
+
+        .profile-header .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: white;        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            margin: 0 auto 15px;
+            object-fit: cover;
+        }
+
+        .profile-header h3 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-header .bio {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .profile-stats .stat {
+            text-align: center;
+        }
+
+        .profile-stats .stat .number {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .profile-stats .stat .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            padding: 2px;
+        }
+        .profile-grid .grid-item {
+            aspect-ratio: 9/16;
+            background: #222;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .profile-grid .grid-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-grid .grid-item .views {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            font-size: 0.7rem;
+            color: white;
+            text-shadow: 0 1px 2px black;
+        }
+
+        /* Comments Modal */
+        .comments-modal {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            height: 60vh;
+            background: var(--bg-card);
+            border-radius: 20px 20px 0 0;
+            z-index: 3000;
+            transition: bottom 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .comments-modal.active {
+            bottom: 0;
+        }
+
+        .comments-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .comments-header h3 {
+            font-size: 1rem;
+        }
+
+        .comments-header .close-comments {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .comments-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 20px;
+        }
+
+        .comment-item {
+            display: flex;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .comment-item img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .comment-item .comment-content {
+            flex: 1;
+        }
+
+        .comment-item .comment-user {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .comment-item .comment-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .comment-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 10px;
+        }
+        .comment-input-area input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #333;
+            border-radius: 20px;
+            background: #1a1a1a;
+            color: white;
+            outline: none;
+        }
+
+        .comment-input-area button {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Search Page */
+        .search-page {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--bg-dark);
+            display: none;
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .search-header {
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-dark);
+            z-index: 10;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #222;
+            border-radius: 12px;
+            padding: 10px 15px;
+            gap: 10px;
+        }
+
+        .search-bar input {            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-bar i {
+            color: var(--text-secondary);
+        }
+
+        .search-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 20px 15px;
+        }
+
+        .search-categories .category {
+            padding: 8px 16px;
+            background: #222;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-categories .category:hover,
+        .search-categories .category.active {
+            background: var(--primary);
+        }
+
+        .search-results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            padding: 0 5px;
+        }
+
+        .search-results .result-item {
+            aspect-ratio: 9/16;
+            background: #222;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .search-results .result-item video {            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--bg-card);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            z-index: 99999;
+            transition: transform 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 420px;
+                margin: 0 auto;
+                border-left: 1px solid #222;
+                border-right: 1px solid #222;
+            }
+
+            .bottom-nav {
+                max-width: 420px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #333;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Double tap heart animation */
+        .heart-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 5rem;
+            color: var(--primary);
+            pointer-events: none;
+            z-index: 500;
+            animation: heartPop 0.8s ease forwards;
+        }
+
+        @keyframes heartPop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* Mute indicator */
+        .mute-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 500;
+        }
+
+        .mute-indicator.show {
+            opacity: 1;
+        }
+
+        /* Progress bar */
+        .video-progress {
+            position: absolute;
+            bottom: 60px;
+            left: 0;            right: 0;
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .video-progress .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1><i class="fas fa-fire"></i> LoveMatch</h1>
-    </header>
-
-    <div id="card-container">
-        <!-- Os cards serão injetados aqui via JavaScript -->
-        <div class="empty-state" id="empty-state" style="display: none;">
-            <i class="fas fa-search"></i>
-            <h3>Não há mais perfis por perto!</h3>
-            <p>Volte mais tarde ou expanda seus filtros.</p>
+    <!-- Age Verification Modal -->
+    <div class="age-modal" id="ageModal">
+        <div class="age-modal-content">
+            <h2>🔞 Conteúdo Adulto</h2>
+            <p>Este aplicativo contém conteúdo explícito destinado exclusivamente para maiores de 18 anos. Ao entrar, você confirma que tem idade legal.</p>
+            <button class="btn-enter" onclick="verifyAge(true)">Tenho 18+ anos</button>
+            <button class="btn-leave" onclick="verifyAge(false)">Sair</button>
         </div>
     </div>
 
-    <div class="actions">
-        <button class="action-btn btn-nope" onclick="manualSwipe('left')"><i class="fas fa-times"></i></button>
-        <button class="action-btn btn-super"><i class="fas fa-star"></i></button>
-        <button class="action-btn btn-like" onclick="manualSwipe('right')"><i class="fas fa-heart"></i></button>
-    </div>
-    <!-- Modal de Match -->
-    <div id="match-modal">
-        <h2>It's a Match!</h2>
-        <p>Você e <span id="match-name">alguém</span> se curtiram.</p>
-        <button class="match-btn" onclick="closeMatch()">Continuar Curtindo</button>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <h1>🔥 AdultTube</h1>
+            <p class="subtitle">Plataforma de conteúdo adulto</p>
+            
+            <div id="loginForm">
+                <input type="email" id="loginEmail" placeholder="E-mail">
+                <input type="password" id="loginPassword" placeholder="Senha">
+                <button class="btn-login" onclick="login()">Entrar</button>
+                <p class="switch-form">Não tem conta? <a onclick="toggleForm('register')">Cadastre-se</a></p>
+            </div>
+
+            <div id="registerForm" style="display:none;">
+                <input type="text" id="regUsername" placeholder="Nome de usuário">
+                <input type="email" id="regEmail" placeholder="E-mail">
+                <input type="password" id="regPassword" placeholder="Senha (mín. 6 caracteres)">
+                <button class="btn-login" onclick="register()">Criar Conta</button>
+                <p class="switch-form">Já tem conta? <a onclick="toggleForm('login')">Entrar</a></p>
+            </div>
+        </div>
     </div>
 
-    <!-- Firebase SDK (Modular v10) -->
-    <script type="module">
-        // ==========================================================
-        // 1. CONFIGURAÇÃO DO FIREBASE (SUBSTITUA PELAS SUAS CHAVES)
-        // ==========================================================
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">        
+        <!-- Video Feed -->
+        <div class="video-feed" id="videoFeed">
+            <!-- Videos will be injected here -->
+        </div>
 
-        // ⚠️ SUBSTITUA ESTE OBJETO PELAS CREDENCIAIS DO SEU PROJETO FIREBASE
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('home')">
+                <i class="fas fa-home"></i>
+                <span>Início</span>
+            </div>
+            <div class="nav-item" onclick="showPage('search')">
+                <i class="fas fa-search"></i>
+                <span>Buscar</span>
+            </div>
+            <div class="nav-item upload-btn" onclick="openUpload()">
+                <i class="fas fa-plus"></i>
+            </div>
+            <div class="nav-item" onclick="showPage('notifications')">
+                <i class="fas fa-heart"></i>
+                <span>Notificações</span>
+            </div>
+            <div class="nav-item" onclick="showPage('profile')">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="upload-modal" id="uploadModal">
+        <div class="upload-container">
+            <h2>📤 Publicar Vídeo</h2>
+            <div class="upload-area" onclick="document.getElementById('videoInput').click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Toque para selecionar um vídeo</p>
+                <p style="font-size: 0.8rem; margin-top: 8px; color: #666;">MP4, WebM • Máx. 500MB</p>
+                <input type="file" id="videoInput" accept="video/*" style="display:none;" onchange="handleVideoSelect(event)">
+            </div>
+            <div id="videoPreview" style="display:none; margin-bottom: 15px;">
+                <video id="previewVideo" controls style="width:100%; border-radius:10px; max-height:200px;"></video>
+            </div>
+            <input type="text" id="videoTitle" placeholder="Título do vídeo">
+            <textarea id="videoDescription" placeholder="Descrição..."></textarea>
+            <input type="text" id="videoTags" placeholder="Tags (separadas por vírgula)">
+            <button class="btn-upload" onclick="uploadVideo()">Publicar</button>
+            <button class="btn-close" onclick="closeUpload()">Cancelar</button>
+        </div>
+    </div>
+    <!-- Comments Modal -->
+    <div class="comments-modal" id="commentsModal">
+        <div class="comments-header">
+            <h3 id="commentsCount">0 comentários</h3>
+            <span class="close-comments" onclick="closeComments()"><i class="fas fa-times"></i></span>
+        </div>
+        <div class="comments-list" id="commentsList">
+            <!-- Comments injected here -->
+        </div>
+        <div class="comment-input-area">
+            <input type="text" id="commentInput" placeholder="Adicionar comentário...">
+            <button onclick="postComment()">Enviar</button>
+        </div>
+    </div>
+
+    <!-- Search Page -->
+    <div class="search-page" id="searchPage">
+        <div class="search-header">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+                <i class="fas fa-arrow-left" onclick="closeSearch()" style="cursor:pointer; font-size:1.2rem;"></i>
+                <h2>Buscar</h2>
+            </div>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Buscar vídeos, usuários..." id="searchInput" oninput="handleSearch()">
+            </div>
+        </div>
+        <div class="search-categories">
+            <div class="category active">Todos</div>
+            <div class="category">Em Alta</div>
+            <div class="category">Recentes</div>
+            <div class="category">Populares</div>
+        </div>
+        <div class="search-results" id="searchResults">
+            <!-- Results injected here -->
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div class="profile-page" id="profilePage">
+        <div class="profile-header">
+            <span class="back-btn" onclick="closeProfile()"><i class="fas fa-arrow-left"></i></span>
+            <img class="profile-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=user1" alt="Avatar">
+            <h3 id="profileUsername">Usuário</h3>
+            <p class="bio" id="profileBio">Sem bio ainda</p>
+            <div class="profile-stats">
+                <div class="stat">
+                    <div class="number" id="profileFollowing">0</div>
+                    <div class="label">Seguindo</div>                </div>
+                <div class="stat">
+                    <div class="number" id="profileFollowers">0</div>
+                    <div class="label">Seguidores</div>
+                </div>
+                <div class="stat">
+                    <div class="number" id="profileLikes">0</div>
+                    <div class="label">Curtidas</div>
+                </div>
+            </div>
+        </div>
+        <div class="profile-grid" id="profileGrid">
+            <!-- User videos grid -->
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-storage-compat.js"></script>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // Substitua com suas credenciais do Firebase
+        // ============================================
         const firebaseConfig = {
-            apiKey: "SUA_API_KEY_AQUI",
-            authDomain: "seu-projeto.firebaseapp.com",
-            projectId: "seu-projeto",
-            storageBucket: "seu-projeto.appspot.com",
-            messagingSenderId: "123456789",
-            appId: "1:123456789:web:abcdef"
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            projectId: "SEU_PROJETO",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_SENDER_ID",
+            appId: "SEU_APP_ID"
         };
 
-        // Variável para controlar se o Firebase está ativo (mude para true quando configurar)
-        const USE_FIREBASE = false; 
-        let db;
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
 
-        if (USE_FIREBASE) {
-            const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
+        // ============================================
+        // APP STATE
+        // ============================================
+        let currentUser = null;
+        let videos = [];        let currentVideoIndex = 0;
+        let currentCommentVideoId = null;
+        let selectedVideoFile = null;
+
+        // ============================================
+        // AGE VERIFICATION
+        // ============================================
+        function verifyAge(isAdult) {
+            if (isAdult) {
+                document.getElementById('ageModal').style.display = 'none';
+                checkAuthState();
+            } else {
+                window.location.href = 'https://www.google.com';
+            }
         }
 
-        // ==========================================================
-        // 2. DADOS (Mock para teste imediato)
-        // ==========================================================
-        const mockProfiles = [
-            { id: '1', name: 'Juliana', age: 24, bio: 'Amante de café, viagens e bons livros. ☕✈️', image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&auto=format&fit=crop&q=60' },
-            { id: '2', name: 'Marcos', age: 28, bio: 'Engenheiro de dia, músico à noite. Vamos tocar algo juntos? 🎸', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&auto=format&fit=crop&q=60' },
-            { id: '3', name: 'Camila', age: 26, bio: 'Sempre em busca da próxima aventura ao ar livre. 🏔️', image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&auto=format&fit=crop&q=60' },
-            { id: '4', name: 'Lucas', age: 30, bio: 'Foodie e apaixonado por cachorros. 🍕🐶', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&auto=format&fit=crop&q=60' }
-        ];
+        // ============================================
+        // AUTHENTICATION
+        // ============================================
+        function checkAuthState() {
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('appContainer').style.display = 'block';
+                    loadFeed();
+                    loadProfile();
+                } else {
+                    document.getElementById('loginScreen').style.display = 'flex';
+                }
+            });
+        }
 
-        let profiles = [...mockProfiles];
-        let currentCardIndex = 0;
-        const container = document.getElementById('card-container');
-        const emptyState = document.getElementById('empty-state');
+        function toggleForm(form) {
+            if (form === 'register') {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+            } else {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            }
+        }
 
-        // ==========================================================        // 3. LÓGICA DE RENDERIZAÇÃO E SWIPE
-        // ==========================================================
-        function renderCards() {
-            container.innerHTML = '';
-            container.appendChild(emptyState);
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
 
-            if (currentCardIndex >= profiles.length) {
-                emptyState.style.display = 'block';
+            if (!email || !password) {
+                showToast('Preencha todos os campos');
+                return;            }
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showToast('Login realizado!');
+            } catch (error) {
+                showToast('Erro: ' + error.message);
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            if (!username || !email || !password) {
+                showToast('Preencha todos os campos');
                 return;
             }
 
-            // Renderiza os cards de trás para frente (o último do array fica no topo visualmente)
-            for (let i = profiles.length - 1; i >= currentCardIndex; i--) {
-                const profile = profiles[i];
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.dataset.id = profile.id;
-                card.style.zIndex = profiles.length - i;
-                
-                // Apenas o card do topo é interativo
-                if (i === currentCardIndex) {
-                    card.style.transform = 'scale(1)';
-                    card.style.opacity = '1';
-                    initSwipe(card, profile);
-                } else {
-                    card.style.transform = `scale(${1 - (i - currentCardIndex) * 0.05}) translateY(${(i - currentCardIndex) * 10}px)`;
-                    card.style.opacity = '0.5';
-                }
+            if (password.length < 6) {
+                showToast('Senha deve ter pelo menos 6 caracteres');
+                return;
+            }
 
-                card.innerHTML = `
-                    <div class="card-image" style="background-image: url('${profile.image}')">
-                        <div class="stamp stamp-like">LIKE</div>
-                        <div class="stamp stamp-nope">NOPE</div>
-                    </div>
-                    <div class="card-info">
-                        <h2>${profile.name}, ${profile.age}</h2>
-                        <p>${profile.bio}</p>
-                    </div>
-                `;
-                container.appendChild(card);
+            try {
+                const result = await auth.createUserWithEmailAndPassword(email, password);
+                await db.collection('users').doc(result.user.uid).set({
+                    username: username,
+                    email: email,
+                    bio: '',
+                    followers: 0,
+                    following: 0,
+                    likes: 0,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                showToast('Conta criada com sucesso!');
+            } catch (error) {
+                showToast('Erro: ' + error.message);
             }
         }
 
-        function initSwipe(card, profile) {
-            let isDragging = false;
-            let startX = 0;
-            let currentX = 0;
+        // ============================================
+        // VIDEO FEED
+        // ============================================
+        async function loadFeed() {
+            const feed = document.getElementById('videoFeed');
+            feed.innerHTML = '<div class="spinner"></div>';
 
-            const onStart = (e) => {
-                isDragging = true;                startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-                card.style.transition = 'none';
-            };
+            try {                const snapshot = await db.collection('videos')
+                    .orderBy('createdAt', 'desc')
+                    .limit(20)
+                    .get();
 
-            const onMove = (e) => {
-                if (!isDragging) return;
-                e.preventDefault(); // Previne scroll da página no mobile
-                currentX = (e.type.includes('mouse') ? e.clientX : e.touches[0].clientX) - startX;
-                const rotate = currentX * 0.1;
-                
-                card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+                videos = [];
+                feed.innerHTML = '';
 
-                // Mostra selos
-                const likeStamp = card.querySelector('.stamp-like');
-                const nopeStamp = card.querySelector('.stamp-nope');
-                
-                if (currentX > 0) {
-                    likeStamp.style.opacity = Math.min(currentX / 100, 1);
-                    nopeStamp.style.opacity = 0;
-                } else {
-                    nopeStamp.style.opacity = Math.min(Math.abs(currentX) / 100, 1);
-                    likeStamp.style.opacity = 0;
+                if (snapshot.empty) {
+                    // Demo content if no videos
+                    loadDemoContent();
+                    return;
                 }
-            };
 
-            const onEnd = () => {
-                if (!isDragging) return;
-                isDragging = false;
-                card.style.transition = 'transform 0.3s ease';
+                snapshot.forEach(doc => {
+                    const video = { id: doc.id, ...doc.data() };
+                    videos.push(video);
+                    feed.appendChild(createVideoCard(video, videos.length - 1));
+                });
 
-                const threshold = 100; // Distância mínima para considerar swipe
-
-                if (currentX > threshold) {
-                    processSwipe(card, profile, 'right');
-                } else if (currentX < -threshold) {
-                    processSwipe(card, profile, 'left');
-                } else {
-                    // Reset
-                    card.style.transform = 'translateX(0) rotate(0)';
-                    card.querySelector('.stamp-like').style.opacity = 0;
-                    card.querySelector('.stamp-nope').style.opacity = 0;
-                }
-            };
-
-            // Event Listeners (Mouse e Touch)
-            card.addEventListener('mousedown', onStart);
-            card.addEventListener('touchstart', onStart, { passive: false });
-            
-            document.addEventListener('mousemove', onMove);
-            document.addEventListener('touchmove', onMove, { passive: false });            
-            document.addEventListener('mouseup', onEnd);
-            document.addEventListener('touchend', onEnd);
+            } catch (error) {
+                console.error('Erro ao carregar feed:', error);
+                loadDemoContent();
+            }
         }
 
-        // ==========================================================
-        // 4. PROCESSAMENTO DO SWIPE (INTEGRAÇÃO FIREBASE)
-        // ==========================================================
-        async function processSwipe(card, profile, direction) {
-            const moveX = direction === 'right' ? window.innerWidth : -window.innerWidth;
-            const rotate = direction === 'right' ? 30 : -30;
-            
-            card.style.transform = `translateX(${moveX}px) rotate(${rotate}deg)`;
-            card.style.opacity = '0';
+        function loadDemoContent() {
+            const feed = document.getElementById('videoFeed');
+            feed.innerHTML = '';
 
-            // Salvar no Firebase (se configurado)
-            if (USE_FIREBASE && db) {
-                try {
-                    await addDoc(collection(db, "swipes"), {
-                        userId: "current_user_id_mock", // Substitua pelo ID do usuário logado
-                        targetId: profile.id,
-                        action: direction === 'right' ? 'like' : 'pass',
-                        timestamp: new Date()
+            const demoVideos = [
+                {
+                    id: 'demo1',
+                    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
+                    thumbnail: '',
+                    username: 'demo_user1',
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user1',
+                    description: 'Conteúdo de demonstração 🔥',
+                    tags: ['#demo', '#adulttube'],
+                    likes: 1243,
+                    comments: 89,
+                    shares: 45,
+                    liked: false
+                },
+                {
+                    id: 'demo2',
+                    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                    thumbnail: '',
+                    username: 'demo_user2',
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user2',                    description: 'Mais um vídeo de exemplo 🎬',
+                    tags: ['#exemplo', '#viral'],
+                    likes: 892,
+                    comments: 34,
+                    shares: 12,
+                    liked: false
+                },
+                {
+                    id: 'demo3',
+                    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+                    thumbnail: '',
+                    username: 'demo_user3',
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user3',
+                    description: 'Confira esse conteúdo exclusivo 💋',
+                    tags: ['#exclusivo', '#hot'],
+                    likes: 2100,
+                    comments: 156,
+                    shares: 78,
+                    liked: false
+                }
+            ];
+
+            videos = demoVideos;
+            demoVideos.forEach((video, index) => {
+                feed.appendChild(createVideoCard(video, index));
+            });
+        }
+
+        function createVideoCard(video, index) {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.setAttribute('data-index', index);
+
+            card.innerHTML = `
+                <video 
+                    src="${video.videoUrl}" 
+                    loop 
+                    playsinline
+                    preload="metadata"
+                    poster="${video.thumbnail || ''}"
+                    onclick="togglePlay(this)"
+                    ondblclick="doubleTapLike(event, '${video.id}', this)"
+                ></video>
+                
+                <div class="mute-indicator" id="mute-${index}">
+                    <i class="fas fa-volume-mute"></i>
+                </div>
+
+                <div class="video-overlay">
+                    <div class="video-user">                        <img src="${video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
+                        <span class="username">@${video.username}</span>
+                    </div>
+                    <p class="video-description">${video.description || ''}</p>
+                    <div class="video-tags">
+                        ${(video.tags || []).map(tag => `<span>${tag}</span>`).join(' ')}
+                    </div>
+                </div>
+
+                <div class="side-actions">
+                    <div class="action-btn">
+                        <div class="avatar-container">
+                            <img src="${video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
+                            <div class="follow-badge"><i class="fas fa-plus"></i></div>
+                        </div>
+                    </div>
+                    <div class="action-btn ${video.liked ? 'liked' : ''}" onclick="toggleLike('${video.id}', this)">
+                        <i class="fas fa-heart"></i>
+                        <span class="count">${formatNumber(video.likes || 0)}</span>
+                    </div>
+                    <div class="action-btn" onclick="openComments('${video.id}')">
+                        <i class="fas fa-comment-dots"></i>
+                        <span class="count">${formatNumber(video.comments || 0)}</span>
+                    </div>
+                    <div class="action-btn" onclick="shareVideo('${video.id}')">
+                        <i class="fas fa-share"></i>
+                        <span class="count">${formatNumber(video.shares || 0)}</span>
+                    </div>
+                    <div class="action-btn" onclick="toggleMute(${index})">
+                        <i class="fas fa-volume-up" id="volumeIcon-${index}"></i>
+                    </div>
+                </div>
+
+                <div class="video-progress">
+                    <div class="progress-bar" id="progress-${index}"></div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Auto-play on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const video = entry.target.querySelector('video');
+                const index = entry.target.getAttribute('data-index');
+                
+                if (entry.isIntersecting) {
+                    video.play().catch(e => console.log('Autoplay blocked'));
+                    currentVideoIndex = parseInt(index);                    updateProgress(video, index);
+                } else {
+                    video.pause();
+                    video.currentTime = 0;
+                }
+            });
+        }, { threshold: 0.7 });
+
+        // Observe video cards after they're added
+        function observeVideos() {
+            document.querySelectorAll('.video-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        function updateProgress(video, index) {
+            video.addEventListener('timeupdate', () => {
+                const progress = (video.currentTime / video.duration) * 100;
+                const bar = document.getElementById(`progress-${index}`);
+                if (bar) bar.style.width = progress + '%';
+            });
+        }
+
+        function togglePlay(video) {
+            if (video.paused) {
+                video.play();
+            } else {
+                video.pause();
+            }
+        }
+
+        function toggleMute(index) {
+            const card = document.querySelector(`.video-card[data-index="${index}"]`);
+            const video = card.querySelector('video');
+            const icon = document.getElementById(`volumeIcon-${index}`);
+            const indicator = document.getElementById(`mute-${index}`);
+
+            video.muted = !video.muted;
+            
+            if (video.muted) {
+                icon.className = 'fas fa-volume-mute';
+            } else {
+                icon.className = 'fas fa-volume-up';
+            }
+
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 800);
+        }
+
+        function doubleTapLike(event, videoId, videoEl) {            // Show heart animation
+            const heart = document.createElement('div');
+            heart.className = 'heart-animation';
+            heart.innerHTML = '❤️';
+            videoEl.parentElement.appendChild(heart);
+            setTimeout(() => heart.remove(), 800);
+
+            // Like the video
+            const card = videoEl.closest('.video-card');
+            const likeBtn = card.querySelector('.action-btn:nth-child(2)');
+            if (!likeBtn.classList.contains('liked')) {
+                toggleLike(videoId, likeBtn);
+            }
+        }
+
+        // ============================================
+        // LIKES
+        // ============================================
+        async function toggleLike(videoId, element) {
+            const isLiked = element.classList.contains('liked');
+            const countEl = element.querySelector('.count');
+            const video = videos.find(v => v.id === videoId);
+
+            if (isLiked) {
+                element.classList.remove('liked');
+                if (video) video.likes--;
+                countEl.textContent = formatNumber(video?.likes || 0);
+                
+                // Update Firebase
+                if (currentUser && !videoId.startsWith('demo')) {
+                    await db.collection('videos').doc(videoId).update({
+                        likes: firebase.firestore.FieldValue.increment(-1)
                     });
-                    
-                    // Simulação simples de Match (na vida real, você consultaria se o outro usuário também deu like)
-                    if (direction === 'right' && Math.random() > 0.5) {
-                        showMatch(profile.name);
-                    }
-                } catch (error) {
-                    console.error("Erro ao salvar swipe:", error);
                 }
             } else {
-                // Modo Mock: 30% de chance de match ao dar like
-                if (direction === 'right' && Math.random() > 0.7) {
-                    showMatch(profile.name);
+                element.classList.add('liked');
+                if (video) video.likes++;
+                countEl.textContent = formatNumber(video?.likes || 0);
+
+                // Update Firebase
+                if (currentUser && !videoId.startsWith('demo')) {
+                    await db.collection('videos').doc(videoId).update({
+                        likes: firebase.firestore.FieldValue.increment(1)
+                    });
                 }
             }
-
-            setTimeout(() => {
-                currentCardIndex++;
-                renderCards();
-            }, 300);
         }
 
-        // Função exposta globalmente para os botões
-        window.manualSwipe = (direction) => {
-            if (currentCardIndex >= profiles.length) return;
-            const card = document.querySelector('.card'); // Pega o card do topo
-            const profile = profiles[currentCardIndex];            
-            // Anima os selos antes de sair
-            if (direction === 'right') card.querySelector('.stamp-like').style.opacity = 1;
-            else card.querySelector('.stamp-nope').style.opacity = 1;
+        // ============================================
+        // COMMENTS        // ============================================
+        async function openComments(videoId) {
+            currentCommentVideoId = videoId;
+            const modal = document.getElementById('commentsModal');
+            const list = document.getElementById('commentsList');
+            
+            modal.classList.add('active');
+            list.innerHTML = '<div class="spinner"></div>';
 
-            processSwipe(card, profile, direction);
-        };
+            try {
+                const snapshot = await db.collection('videos').doc(videoId)
+                    .collection('comments')
+                    .orderBy('createdAt', 'desc')
+                    .limit(50)
+                    .get();
 
-        // ==========================================================
-        // 5. UTILITÁRIOS DE UI
-        // ==========================================================
-        window.showMatch = (name) => {
-            document.getElementById('match-name').textContent = name;
-            document.getElementById('match-modal').classList.add('active');
-        };
+                list.innerHTML = '';
 
-        window.closeMatch = () => {
-            document.getElementById('match-modal').classList.remove('active');
-        };
+                if (snapshot.empty) {
+                    list.innerHTML = '<p style="text-align:center; color:#666; padding:20px;">Nenhum comentário ainda. Seja o primeiro!</p>';
+                }
 
-        // Inicialização
-        renderCards();
+                snapshot.forEach(doc => {
+                    const comment = doc.data();
+                    list.innerHTML += `
+                        <div class="comment-item">
+                            <img src="${comment.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
+                            <div class="comment-content">
+                                <div class="comment-user">@${comment.username}</div>
+                                <div class="comment-text">${comment.text}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('commentsCount').textContent = `${snapshot.size} comentários`;
+
+            } catch (error) {
+                list.innerHTML = '<p style="text-align:center; color:#666; padding:20px;">Nenhum comentário ainda.</p>';
+                document.getElementById('commentsCount').textContent = '0 comentários';
+            }
+        }
+
+        async function postComment() {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+
+            if (!text || !currentCommentVideoId) return;
+
+            if (currentCommentVideoId.startsWith('demo')) {                showToast('Comentários desativados para vídeos demo');
+                return;
+            }
+
+            try {
+                await db.collection('videos').doc(currentCommentVideoId)
+                    .collection('comments').add({
+                        text: text,
+                        username: currentUser.displayName || currentUser.email.split('@')[0],
+                        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${currentUser.uid}`,
+                        userId: currentUser.uid,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                await db.collection('videos').doc(currentCommentVideoId).update({
+                    comments: firebase.firestore.FieldValue.increment(1)
+                });
+
+                input.value = '';
+                openComments(currentCommentVideoId);
+                showToast('Comentário publicado!');
+
+            } catch (error) {
+                showToast('Erro ao publicar comentário');
+            }
+        }
+
+        function closeComments() {
+            document.getElementById('commentsModal').classList.remove('active');
+        }
+
+        // ============================================
+        // SHARE
+        // ============================================
+        function shareVideo(videoId) {
+            const video = videos.find(v => v.id === videoId);
+            if (video) video.shares = (video.shares || 0) + 1;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'AdultTube',
+                    text: video?.description || 'Confira este vídeo!',
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                showToast('Link copiado!');
+            }
+        }
+        // ============================================
+        // UPLOAD
+        // ============================================
+        function openUpload() {
+            document.getElementById('uploadModal').style.display = 'flex';
+        }
+
+        function closeUpload() {
+            document.getElementById('uploadModal').style.display = 'none';
+            document.getElementById('videoPreview').style.display = 'none';
+            selectedVideoFile = null;
+        }
+
+        function handleVideoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 500 * 1024 * 1024) {
+                showToast('Vídeo muito grande! Máximo 500MB');
+                return;
+            }
+
+            selectedVideoFile = file;
+            const preview = document.getElementById('videoPreview');
+            const previewVideo = document.getElementById('previewVideo');
+            
+            previewVideo.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+        }
+
+        async function uploadVideo() {
+            const title = document.getElementById('videoTitle').value;
+            const description = document.getElementById('videoDescription').value;
+            const tags = document.getElementById('videoTags').value.split(',').map(t => t.trim()).filter(t => t);
+
+            if (!selectedVideoFile) {
+                showToast('Selecione um vídeo primeiro');
+                return;
+            }
+
+            if (!title) {
+                showToast('Adicione um título');
+                return;
+            }
+
+            showToast('Enviando vídeo...');
+
+            try {
+                // Upload to Firebase Storage
+                const videoRef = storage.ref(`videos/${currentUser.uid}/${Date.now()}_${selectedVideoFile.name}`);                const snapshot = await videoRef.put(selectedVideoFile);
+                const videoUrl = await snapshot.ref.getDownloadURL();
+
+                // Save to Firestore
+                const videoData = {
+                    videoUrl: videoUrl,
+                    title: title,
+                    description: description,
+                    tags: tags.map(t => t.startsWith('#') ? t : '#' + t),
+                    username: currentUser.email.split('@')[0],
+                    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${currentUser.uid}`,
+                    userId: currentUser.uid,
+                    likes: 0,
+                    comments: 0,
+                    shares: 0,
+                    views: 0,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('videos').add(videoData);
+
+                showToast('Vídeo publicado com sucesso! 🎉');
+                closeUpload();
+                loadFeed();
+
+                // Clear form
+                document.getElementById('videoTitle').value = '';
+                document.getElementById('videoDescription').value = '';
+                document.getElementById('videoTags').value = '';
+                document.getElementById('videoPreview').style.display = 'none';
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                showToast('Erro ao enviar vídeo: ' + error.message);
+            }
+        }
+
+        // ============================================
+        // SEARCH
+        // ============================================
+        function showPage(page) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (page === 'search') {
+                document.getElementById('searchPage').style.display = 'block';
+                loadSearchResults();
+            } else if (page === 'profile') {
+                document.getElementById('profilePage').style.display = 'block';
+            } else if (page === 'home') {                document.getElementById('searchPage').style.display = 'none';
+                document.getElementById('profilePage').style.display = 'none';
+            } else if (page === 'notifications') {
+                showToast('Notificações em breve!');
+            }
+        }
+
+        function closeSearch() {
+            document.getElementById('searchPage').style.display = 'none';
+        }
+
+        async function loadSearchResults() {
+            const results = document.getElementById('searchResults');
+            results.innerHTML = '';
+
+            try {
+                const snapshot = await db.collection('videos')
+                    .orderBy('likes', 'desc')
+                    .limit(10)
+                    .get();
+
+                snapshot.forEach(doc => {
+                    const video = doc.data();
+                    results.innerHTML += `
+                        <div class="result-item">
+                            <video src="${video.videoUrl}" muted preload="metadata"></video>
+                            <span class="views"><i class="fas fa-play"></i> ${formatNumber(video.views || 0)}</span>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                results.innerHTML = '<p style="text-align:center; color:#666; grid-column:1/-1; padding:20px;">Nenhum resultado</p>';
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            // Implement search filtering
+            console.log('Searching for:', query);
+        }
+
+        // ============================================
+        // PROFILE
+        // ============================================
+        async function loadProfile() {
+            if (!currentUser) return;
+
+            try {
+                const doc = await db.collection('users').doc(currentUser.uid).get();
+                if (doc.exists) {                    const data = doc.data();
+                    document.getElementById('profileUsername').textContent = '@' + (data.username || 'user');
+                    document.getElementById('profileBio').textContent = data.bio || 'Sem bio ainda';
+                    document.getElementById('profileFollowers').textContent = formatNumber(data.followers || 0);
+                    document.getElementById('profileFollowing').textContent = formatNumber(data.following || 0);
+                    document.getElementById('profileLikes').textContent = formatNumber(data.likes || 0);
+                }
+            } catch (error) {
+                console.error('Profile error:', error);
+            }
+
+            // Load user's videos
+            try {
+                const snapshot = await db.collection('videos')
+                    .where('userId', '==', currentUser.uid)
+                    .get();
+
+                const grid = document.getElementById('profileGrid');
+                grid.innerHTML = '';
+
+                snapshot.forEach(doc => {
+                    const video = doc.data();
+                    grid.innerHTML += `
+                        <div class="grid-item">
+                            <video src="${video.videoUrl}" muted preload="metadata"></video>
+                            <span class="views"><i class="fas fa-play"></i> ${formatNumber(video.views || 0)}</span>
+                        </div>
+                    `;
+                });
+
+                if (snapshot.empty) {
+                    grid.innerHTML = '<p style="text-align:center; color:#666; grid-column:1/-1; padding:40px;">Nenhum vídeo publicado ainda</p>';
+                }
+            } catch (error) {
+                console.error('Profile videos error:', error);
+            }
+        }
+
+        function closeProfile() {
+            document.getElementById('profilePage').style.display = 'none';
+        }
+
+        // ============================================
+        // UTILITIES
+        // ============================================
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Re-observe videos when feed changes
+            const feedObserver = new MutationObserver(() => {
+                observeVideos();
+            });
+            
+            const feed = document.getElementById('videoFeed');
+            feedObserver.observe(feed, { childList: true });
+        });
     </script>
 </body>
 </html>
