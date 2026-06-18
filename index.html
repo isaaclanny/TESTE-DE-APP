@@ -1005,16 +1005,15 @@
 
     <script>
         // ============================================
-        // FIREBASE CONFIGURATION
-        // Substitua com suas credenciais do Firebase
+        // FIREBASE CONFIGURATION - SUAS CREDENCIAIS
         // ============================================
         const firebaseConfig = {
-            apiKey: "SUA_API_KEY",
-            authDomain: "SEU_PROJETO.firebaseapp.com",
-            projectId: "SEU_PROJETO",
-            storageBucket: "SEU_PROJETO.appspot.com",
-            messagingSenderId: "SEU_SENDER_ID",
-            appId: "SEU_APP_ID"
+            apiKey: "AIzaSyDl7Z5Yr26uFlgo7493aEozjWBpb1sJMIY",
+            authDomain: "adult-tube-9e752.firebaseapp.com",
+            projectId: "adult-tube-9e752",
+            storageBucket: "adult-tube-9e752.firebasestorage.app",
+            messagingSenderId: "211861866848",
+            appId: "1:211861866848:web:de96d72cc2a52cb1f07605"
         };
 
         // Initialize Firebase
@@ -1027,8 +1026,8 @@
         // APP STATE
         // ============================================
         let currentUser = null;
-        let videos = [];        let currentVideoIndex = 0;
-        let currentCommentVideoId = null;
+        let videos = [];
+        let currentVideoIndex = 0;        let currentCommentVideoId = null;
         let selectedVideoFile = null;
 
         // ============================================
@@ -1076,8 +1075,8 @@
 
             if (!email || !password) {
                 showToast('Preencha todos os campos');
-                return;            }
-
+                return;
+            }
             try {
                 await auth.signInWithEmailAndPassword(email, password);
                 showToast('Login realizado!');
@@ -1125,8 +1124,8 @@
             const feed = document.getElementById('videoFeed');
             feed.innerHTML = '<div class="spinner"></div>';
 
-            try {                const snapshot = await db.collection('videos')
-                    .orderBy('createdAt', 'desc')
+            try {
+                const snapshot = await db.collection('videos')                    .orderBy('createdAt', 'desc')
                     .limit(20)
                     .get();
 
@@ -1144,6 +1143,8 @@
                     videos.push(video);
                     feed.appendChild(createVideoCard(video, videos.length - 1));
                 });
+
+                observeVideos();
 
             } catch (error) {
                 console.error('Erro ao carregar feed:', error);
@@ -1173,8 +1174,8 @@
                     id: 'demo2',
                     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
                     thumbnail: '',
-                    username: 'demo_user2',
-                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user2',                    description: 'Mais um vídeo de exemplo 🎬',
+                    username: 'demo_user2',                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user2',
+                    description: 'Mais um vídeo de exemplo 🎬',
                     tags: ['#exemplo', '#viral'],
                     likes: 892,
                     comments: 34,
@@ -1200,6 +1201,8 @@
             demoVideos.forEach((video, index) => {
                 feed.appendChild(createVideoCard(video, index));
             });
+
+            observeVideos();
         }
 
         function createVideoCard(video, index) {
@@ -1221,9 +1224,9 @@
                 <div class="mute-indicator" id="mute-${index}">
                     <i class="fas fa-volume-mute"></i>
                 </div>
-
                 <div class="video-overlay">
-                    <div class="video-user">                        <img src="${video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
+                    <div class="video-user">
+                        <img src="${video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
                         <span class="username">@${video.username}</span>
                     </div>
                     <p class="video-description">${video.description || ''}</p>
@@ -1269,10 +1272,10 @@
             entries.forEach(entry => {
                 const video = entry.target.querySelector('video');
                 const index = entry.target.getAttribute('data-index');
-                
-                if (entry.isIntersecting) {
+                                if (entry.isIntersecting) {
                     video.play().catch(e => console.log('Autoplay blocked'));
-                    currentVideoIndex = parseInt(index);                    updateProgress(video, index);
+                    currentVideoIndex = parseInt(index);
+                    updateProgress(video, index);
                 } else {
                     video.pause();
                     video.currentTime = 0;
@@ -1280,7 +1283,6 @@
             });
         }, { threshold: 0.7 });
 
-        // Observe video cards after they're added
         function observeVideos() {
             document.querySelectorAll('.video-card').forEach(card => {
                 observer.observe(card);
@@ -1320,8 +1322,8 @@
             indicator.classList.add('show');
             setTimeout(() => indicator.classList.remove('show'), 800);
         }
-
-        function doubleTapLike(event, videoId, videoEl) {            // Show heart animation
+        function doubleTapLike(event, videoId, videoEl) {
+            // Show heart animation
             const heart = document.createElement('div');
             heart.className = 'heart-animation';
             heart.innerHTML = '❤️';
@@ -1368,9 +1370,9 @@
                 }
             }
         }
-
         // ============================================
-        // COMMENTS        // ============================================
+        // COMMENTS
+        // ============================================
         async function openComments(videoId) {
             currentCommentVideoId = videoId;
             const modal = document.getElementById('commentsModal');
@@ -1418,8 +1420,8 @@
             const text = input.value.trim();
 
             if (!text || !currentCommentVideoId) return;
-
-            if (currentCommentVideoId.startsWith('demo')) {                showToast('Comentários desativados para vídeos demo');
+            if (currentCommentVideoId.startsWith('demo')) {
+                showToast('Comentários desativados para vídeos demo');
                 return;
             }
 
@@ -1466,8 +1468,8 @@
             } else {
                 navigator.clipboard.writeText(window.location.href);
                 showToast('Link copiado!');
-            }
-        }
+            }        }
+
         // ============================================
         // UPLOAD
         // ============================================
@@ -1515,9 +1517,9 @@
 
             showToast('Enviando vídeo...');
 
-            try {
-                // Upload to Firebase Storage
-                const videoRef = storage.ref(`videos/${currentUser.uid}/${Date.now()}_${selectedVideoFile.name}`);                const snapshot = await videoRef.put(selectedVideoFile);
+            try {                // Upload to Firebase Storage
+                const videoRef = storage.ref(`videos/${currentUser.uid}/${Date.now()}_${selectedVideoFile.name}`);
+                const snapshot = await videoRef.put(selectedVideoFile);
                 const videoUrl = await snapshot.ref.getDownloadURL();
 
                 // Save to Firestore
@@ -1564,9 +1566,10 @@
             if (page === 'search') {
                 document.getElementById('searchPage').style.display = 'block';
                 loadSearchResults();
-            } else if (page === 'profile') {
-                document.getElementById('profilePage').style.display = 'block';
-            } else if (page === 'home') {                document.getElementById('searchPage').style.display = 'none';
+            } else if (page === 'profile') {                document.getElementById('profilePage').style.display = 'block';
+                loadProfile();
+            } else if (page === 'home') {
+                document.getElementById('searchPage').style.display = 'none';
                 document.getElementById('profilePage').style.display = 'none';
             } else if (page === 'notifications') {
                 showToast('Notificações em breve!');
@@ -1603,7 +1606,6 @@
 
         function handleSearch() {
             const query = document.getElementById('searchInput').value.toLowerCase();
-            // Implement search filtering
             console.log('Searching for:', query);
         }
 
@@ -1613,9 +1615,9 @@
         async function loadProfile() {
             if (!currentUser) return;
 
-            try {
-                const doc = await db.collection('users').doc(currentUser.uid).get();
-                if (doc.exists) {                    const data = doc.data();
+            try {                const doc = await db.collection('users').doc(currentUser.uid).get();
+                if (doc.exists) {
+                    const data = doc.data();
                     document.getElementById('profileUsername').textContent = '@' + (data.username || 'user');
                     document.getElementById('profileBio').textContent = data.bio || 'Sem bio ainda';
                     document.getElementById('profileFollowers').textContent = formatNumber(data.followers || 0);
@@ -1662,9 +1664,9 @@
         // ============================================
         function formatNumber(num) {
             if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-            return num.toString();
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';            return num.toString();
         }
+
         function showToast(message) {
             const toast = document.getElementById('toast');
             toast.textContent = message;
@@ -1676,7 +1678,6 @@
         // INITIALIZATION
         // ============================================
         document.addEventListener('DOMContentLoaded', () => {
-            // Re-observe videos when feed changes
             const feedObserver = new MutationObserver(() => {
                 observeVideos();
             });
