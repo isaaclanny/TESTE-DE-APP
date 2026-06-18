@@ -545,8 +545,7 @@
             overflow: hidden;
         }
 
-        .profile-grid .grid-item video,
-        .profile-grid .grid-item img {
+        .profile-grid .grid-item video {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -635,8 +634,8 @@
             padding: 15px 20px;
             border-top: 1px solid #333;
             display: flex;
-            gap: 10px;        }
-
+            gap: 10px;
+        }
         .comment-input-area input {
             flex: 1;
             padding: 10px 15px;
@@ -684,8 +683,8 @@
             padding: 10px 15px;
             gap: 10px;
         }
-        .search-bar input {
-            flex: 1;
+
+        .search-bar input {            flex: 1;
             background: transparent;
             border: none;
             color: white;
@@ -733,9 +732,8 @@
             position: relative;
             cursor: pointer;
         }
-        .search-results .result-item video,
-        .search-results .result-item img {
-            width: 100%;
+
+        .search-results .result-item video {            width: 100%;
             height: 100%;
             object-fit: cover;
         }
@@ -782,9 +780,9 @@
             height: 40px;
             border: 3px solid #333;
             border-top-color: var(--primary);
-            border-radius: 50%;            animation: spin 0.8s linear infinite;
-            margin: 20px auto;
-        }
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;        }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
@@ -831,9 +829,9 @@
 
         /* Progress bar */
         .video-progress {
-            position: absolute;            bottom: 60px;
-            left: 0;
-            right: 0;
+            position: absolute;
+            bottom: 60px;
+            left: 0;            right: 0;
             height: 2px;
             background: rgba(255,255,255,0.2);
         }
@@ -843,45 +841,6 @@
             background: var(--primary);
             width: 0%;
             transition: width 0.1s linear;
-        }
-
-        /* Upload progress */
-        .upload-progress {
-            display: none;
-            margin: 15px 0;
-            background: #222;
-            border-radius: 10px;
-            overflow: hidden;
-            height: 8px;
-        }
-
-        .upload-progress .bar {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.3s;
-        }
-
-        .upload-progress-text {
-            display: none;
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-            margin-bottom: 10px;
-        }
-
-        /* Report button */
-        .report-btn {
-            position: absolute;
-            top: 20px;
-            right: 15px;
-            background: rgba(0,0,0,0.5);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 35px;
-            height: 35px;            cursor: pointer;
-            z-index: 100;
         }
     </style>
 </head>
@@ -921,15 +880,15 @@
     </div>
 
     <!-- Main App -->
-    <div class="app-container" id="appContainer">
-        
+    <div class="app-container" id="appContainer">        
         <!-- Video Feed -->
         <div class="video-feed" id="videoFeed">
             <!-- Videos will be injected here -->
         </div>
 
         <!-- Bottom Navigation -->
-        <div class="bottom-nav">            <div class="nav-item active" onclick="showPage('home')">
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('home')">
                 <i class="fas fa-home"></i>
                 <span>Início</span>
             </div>
@@ -954,31 +913,26 @@
     <!-- Upload Modal -->
     <div class="upload-modal" id="uploadModal">
         <div class="upload-container">
-            <h2>📤 Publicar Mídia</h2>
+            <h2>📤 Publicar Vídeo</h2>
             <div class="upload-area" onclick="document.getElementById('videoInput').click()">
                 <i class="fas fa-cloud-upload-alt"></i>
-                <p>Toque para selecionar vídeo ou imagem</p>
-                <p style="font-size: 0.8rem; margin-top: 8px; color: #666;">Qualquer formato • Máx. 2GB</p>
+                <p>Toque para selecionar um vídeo</p>
+                <p style="font-size: 0.8rem; margin-top: 8px; color: #666;">MP4, WebM • Máx. 2GB</p>
                 <input type="file" id="videoInput" accept="video/*,image/*" style="display:none;" onchange="handleVideoSelect(event)">
             </div>
             <div id="videoPreview" style="display:none; margin-bottom: 15px;">
                 <video id="previewVideo" controls style="width:100%; border-radius:10px; max-height:200px;"></video>
-                <img id="previewImage" style="width:100%; border-radius:10px; max-height:200px; display:none;">
             </div>
-            <div class="upload-progress" id="uploadProgress">
-                <div class="bar" id="uploadProgressBar"></div>
-            </div>
-            <p class="upload-progress-text" id="uploadProgressText">Enviando... 0%</p>
-            <input type="text" id="videoTitle" placeholder="Título">
+            <input type="text" id="videoTitle" placeholder="Título do vídeo">
             <textarea id="videoDescription" placeholder="Descrição..."></textarea>
             <input type="text" id="videoTags" placeholder="Tags (separadas por vírgula)">
             <button class="btn-upload" onclick="uploadVideo()">Publicar</button>
             <button class="btn-close" onclick="closeUpload()">Cancelar</button>
         </div>
     </div>
-
     <!-- Comments Modal -->
-    <div class="comments-modal" id="commentsModal">        <div class="comments-header">
+    <div class="comments-modal" id="commentsModal">
+        <div class="comments-header">
             <h3 id="commentsCount">0 comentários</h3>
             <span class="close-comments" onclick="closeComments()"><i class="fas fa-times"></i></span>
         </div>
@@ -1024,10 +978,10 @@
             <div class="profile-stats">
                 <div class="stat">
                     <div class="number" id="profileFollowing">0</div>
-                    <div class="label">Seguindo</div>
-                </div>
+                    <div class="label">Seguindo</div>                </div>
                 <div class="stat">
-                    <div class="number" id="profileFollowers">0</div>                    <div class="label">Seguidores</div>
+                    <div class="number" id="profileFollowers">0</div>
+                    <div class="label">Seguidores</div>
                 </div>
                 <div class="stat">
                     <div class="number" id="profileLikes">0</div>
@@ -1051,7 +1005,7 @@
 
     <script>
         // ============================================
-        // FIREBASE CONFIGURATION
+        // FIREBASE CONFIGURATION - SUAS CREDENCIAIS
         // ============================================
         const firebaseConfig = {
             apiKey: "AIzaSyDl7Z5Yr26uFlgo7493aEozjWBpb1sJMIY",
@@ -1073,41 +1027,8 @@
         // ============================================
         let currentUser = null;
         let videos = [];
-        let currentVideoIndex = 0;
-        let currentCommentVideoId = null;
+        let currentVideoIndex = 0;        let currentCommentVideoId = null;
         let selectedVideoFile = null;
-        let selectedFileType = null; // 'video' or 'image'
-        // ============================================
-        // SECURITY HELPERS
-        // ============================================
-        
-        // Sanitiza input para prevenir XSS
-        function sanitizeInput(str) {
-            if (typeof str !== 'string') return '';
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        // Valida URL do Firebase Storage
-        function isValidStorageUrl(url) {
-            return typeof url === 'string' && 
-                   (url.startsWith('https://firebasestorage.googleapis.com/') ||
-                    url.startsWith('https://storage.googleapis.com/'));
-        }
-
-        // Rate limiting simples para prevenir spam
-        const rateLimiter = {
-            actions: {},
-            check(action, maxPerMinute = 10) {
-                const now = Date.now();
-                if (!this.actions[action]) this.actions[action] = [];
-                this.actions[action] = this.actions[action].filter(t => now - t < 60000);
-                if (this.actions[action].length >= maxPerMinute) return false;
-                this.actions[action].push(now);
-                return true;
-            }
-        };
 
         // ============================================
         // AGE VERIFICATION
@@ -1125,7 +1046,8 @@
         // AUTHENTICATION
         // ============================================
         function checkAuthState() {
-            auth.onAuthStateChanged(user => {                if (user) {
+            auth.onAuthStateChanged(user => {
+                if (user) {
                     currentUser = user;
                     document.getElementById('loginScreen').style.display = 'none';
                     document.getElementById('appContainer').style.display = 'block';
@@ -1148,19 +1070,13 @@
         }
 
         async function login() {
-            const email = document.getElementById('loginEmail').value.trim();
+            const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
 
             if (!email || !password) {
                 showToast('Preencha todos os campos');
                 return;
             }
-
-            if (!rateLimiter.check('login', 5)) {
-                showToast('Muitas tentativas. Aguarde 1 minuto.');
-                return;
-            }
-
             try {
                 await auth.signInWithEmailAndPassword(email, password);
                 showToast('Login realizado!');
@@ -1170,26 +1086,17 @@
         }
 
         async function register() {
-            const username = sanitizeInput(document.getElementById('regUsername').value.trim());
-            const email = document.getElementById('regEmail').value.trim();
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
             const password = document.getElementById('regPassword').value;
 
-            if (!username || !email || !password) {                showToast('Preencha todos os campos');
-                return;
-            }
-
-            if (username.length < 3 || username.length > 30) {
-                showToast('Username deve ter 3-30 caracteres');
+            if (!username || !email || !password) {
+                showToast('Preencha todos os campos');
                 return;
             }
 
             if (password.length < 6) {
                 showToast('Senha deve ter pelo menos 6 caracteres');
-                return;
-            }
-
-            if (!rateLimiter.check('register', 3)) {
-                showToast('Muitas tentativas. Aguarde 1 minuto.');
                 return;
             }
 
@@ -1218,14 +1125,15 @@
             feed.innerHTML = '<div class="spinner"></div>';
 
             try {
-                const snapshot = await db.collection('videos')
-                    .orderBy('createdAt', 'desc')
+                const snapshot = await db.collection('videos')                    .orderBy('createdAt', 'desc')
                     .limit(20)
                     .get();
 
-                videos = [];                feed.innerHTML = '';
+                videos = [];
+                feed.innerHTML = '';
 
                 if (snapshot.empty) {
+                    // Demo content if no videos
                     loadDemoContent();
                     return;
                 }
@@ -1252,7 +1160,6 @@
                 {
                     id: 'demo1',
                     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
-                    mediaType: 'video',
                     thumbnail: '',
                     username: 'demo_user1',
                     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user1',
@@ -1266,20 +1173,18 @@
                 {
                     id: 'demo2',
                     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-                    mediaType: 'video',
                     thumbnail: '',
-                    username: 'demo_user2',
-                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user2',
+                    username: 'demo_user2',                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user2',
                     description: 'Mais um vídeo de exemplo 🎬',
                     tags: ['#exemplo', '#viral'],
-                    likes: 892,                    comments: 34,
+                    likes: 892,
+                    comments: 34,
                     shares: 12,
                     liked: false
                 },
                 {
                     id: 'demo3',
                     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-                    mediaType: 'video',
                     thumbnail: '',
                     username: 'demo_user3',
                     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=user3',
@@ -1305,75 +1210,58 @@
             card.className = 'video-card';
             card.setAttribute('data-index', index);
 
-            const isVideo = video.mediaType !== 'image';
-            const mediaElement = isVideo 
-                ? `<video 
-                    src="${sanitizeInput(video.videoUrl)}" 
+            card.innerHTML = `
+                <video 
+                    src="${video.videoUrl}" 
                     loop 
                     playsinline
                     preload="metadata"
-                    poster="${sanitizeInput(video.thumbnail || '')}"
+                    poster="${video.thumbnail || ''}"
                     onclick="togglePlay(this)"
-                    ondblclick="doubleTapLike(event, '${sanitizeInput(video.id)}', this)"
-                ></video>`
-                : `<img 
-                    src="${sanitizeInput(video.videoUrl)}" 
-                    alt="Conteúdo"
-                    style="width:100%; height:100%; object-fit:cover;"
-                    ondblclick="doubleTapLike(event, '${sanitizeInput(video.id)}', this)"
-                >`;
-            card.innerHTML = `
-                ${mediaElement}
+                    ondblclick="doubleTapLike(event, '${video.id}', this)"
+                ></video>
                 
-                <button class="report-btn" onclick="reportContent('${sanitizeInput(video.id)}')" title="Denunciar">
-                    <i class="fas fa-flag"></i>
-                </button>
-
                 <div class="mute-indicator" id="mute-${index}">
                     <i class="fas fa-volume-mute"></i>
                 </div>
-
                 <div class="video-overlay">
                     <div class="video-user">
-                        <img src="${sanitizeInput(video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default')}" alt="Avatar">
-                        <span class="username">@${sanitizeInput(video.username)}</span>
+                        <img src="${video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
+                        <span class="username">@${video.username}</span>
                     </div>
-                    <p class="video-description">${sanitizeInput(video.description || '')}</p>
+                    <p class="video-description">${video.description || ''}</p>
                     <div class="video-tags">
-                        ${(video.tags || []).map(tag => `<span>${sanitizeInput(tag)}</span>`).join(' ')}
+                        ${(video.tags || []).map(tag => `<span>${tag}</span>`).join(' ')}
                     </div>
                 </div>
 
                 <div class="side-actions">
                     <div class="action-btn">
                         <div class="avatar-container">
-                            <img src="${sanitizeInput(video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default')}" alt="Avatar">
+                            <img src="${video.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
                             <div class="follow-badge"><i class="fas fa-plus"></i></div>
                         </div>
                     </div>
-                    <div class="action-btn ${video.liked ? 'liked' : ''}" onclick="toggleLike('${sanitizeInput(video.id)}', this)">
+                    <div class="action-btn ${video.liked ? 'liked' : ''}" onclick="toggleLike('${video.id}', this)">
                         <i class="fas fa-heart"></i>
                         <span class="count">${formatNumber(video.likes || 0)}</span>
                     </div>
-                    <div class="action-btn" onclick="openComments('${sanitizeInput(video.id)}')">
+                    <div class="action-btn" onclick="openComments('${video.id}')">
                         <i class="fas fa-comment-dots"></i>
                         <span class="count">${formatNumber(video.comments || 0)}</span>
                     </div>
-                    <div class="action-btn" onclick="shareVideo('${sanitizeInput(video.id)}')">
+                    <div class="action-btn" onclick="shareVideo('${video.id}')">
                         <i class="fas fa-share"></i>
                         <span class="count">${formatNumber(video.shares || 0)}</span>
                     </div>
-                    ${isVideo ? `
                     <div class="action-btn" onclick="toggleMute(${index})">
                         <i class="fas fa-volume-up" id="volumeIcon-${index}"></i>
                     </div>
-                    ` : ''}
                 </div>
 
-                ${isVideo ? `                <div class="video-progress">
+                <div class="video-progress">
                     <div class="progress-bar" id="progress-${index}"></div>
                 </div>
-                ` : ''}
             `;
 
             return card;
@@ -1383,10 +1271,8 @@
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 const video = entry.target.querySelector('video');
-                if (!video) return;
                 const index = entry.target.getAttribute('data-index');
-                
-                if (entry.isIntersecting) {
+                                if (entry.isIntersecting) {
                     video.play().catch(e => console.log('Autoplay blocked'));
                     currentVideoIndex = parseInt(index);
                     updateProgress(video, index);
@@ -1419,7 +1305,8 @@
             }
         }
 
-        function toggleMute(index) {            const card = document.querySelector(`.video-card[data-index="${index}"]`);
+        function toggleMute(index) {
+            const card = document.querySelector(`.video-card[data-index="${index}"]`);
             const video = card.querySelector('video');
             const icon = document.getElementById(`volumeIcon-${index}`);
             const indicator = document.getElementById(`mute-${index}`);
@@ -1435,14 +1322,15 @@
             indicator.classList.add('show');
             setTimeout(() => indicator.classList.remove('show'), 800);
         }
-
         function doubleTapLike(event, videoId, videoEl) {
+            // Show heart animation
             const heart = document.createElement('div');
             heart.className = 'heart-animation';
             heart.innerHTML = '❤️';
             videoEl.parentElement.appendChild(heart);
             setTimeout(() => heart.remove(), 800);
 
+            // Like the video
             const card = videoEl.closest('.video-card');
             const likeBtn = card.querySelector('.action-btn:nth-child(2)');
             if (!likeBtn.classList.contains('liked')) {
@@ -1454,75 +1342,34 @@
         // LIKES
         // ============================================
         async function toggleLike(videoId, element) {
-            if (!rateLimiter.check('like_' + videoId, 20)) {
-                showToast('Aguarde um momento...');
-                return;
-            }
-
             const isLiked = element.classList.contains('liked');
             const countEl = element.querySelector('.count');
             const video = videos.find(v => v.id === videoId);
 
             if (isLiked) {
                 element.classList.remove('liked');
-                if (video) video.likes = Math.max(0, (video.likes || 1) - 1);
+                if (video) video.likes--;
                 countEl.textContent = formatNumber(video?.likes || 0);
                 
-                if (currentUser && !videoId.startsWith('demo')) {                    try {
-                        await db.collection('videos').doc(videoId).update({
-                            likes: firebase.firestore.FieldValue.increment(-1)
-                        });
-                    } catch (e) { console.error(e); }
+                // Update Firebase
+                if (currentUser && !videoId.startsWith('demo')) {
+                    await db.collection('videos').doc(videoId).update({
+                        likes: firebase.firestore.FieldValue.increment(-1)
+                    });
                 }
             } else {
                 element.classList.add('liked');
-                if (video) video.likes = (video.likes || 0) + 1;
+                if (video) video.likes++;
                 countEl.textContent = formatNumber(video?.likes || 0);
 
+                // Update Firebase
                 if (currentUser && !videoId.startsWith('demo')) {
-                    try {
-                        await db.collection('videos').doc(videoId).update({
-                            likes: firebase.firestore.FieldValue.increment(1)
-                        });
-                    } catch (e) { console.error(e); }
+                    await db.collection('videos').doc(videoId).update({
+                        likes: firebase.firestore.FieldValue.increment(1)
+                    });
                 }
             }
         }
-
-        // ============================================
-        // REPORT CONTENT
-        // ============================================
-        async function reportContent(videoId) {
-            if (!currentUser) {
-                showToast('Faça login para denunciar');
-                return;
-            }
-
-            const reason = prompt('Motivo da denúncia:\n1 - Conteúdo ilegal\n2 - Spam\n3 - Assédio\n4 - Outro\n\nDigite o número:');
-            
-            if (!reason || !['1','2','3','4'].includes(reason)) {
-                showToast('Denúncia cancelada');
-                return;
-            }
-
-            if (!rateLimiter.check('report', 5)) {
-                showToast('Muitas denúncias. Aguarde.');
-                return;
-            }
-
-            try {
-                await db.collection('reports').add({
-                    targetId: videoId,
-                    targetType: 'video',
-                    reason: ['ilegal', 'spam', 'assedio', 'outro'][parseInt(reason)-1],
-                    reporterId: currentUser.uid,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });                showToast('Denúncia enviada. Obrigado!');
-            } catch (error) {
-                showToast('Erro ao enviar denúncia');
-            }
-        }
-
         // ============================================
         // COMMENTS
         // ============================================
@@ -1551,10 +1398,10 @@
                     const comment = doc.data();
                     list.innerHTML += `
                         <div class="comment-item">
-                            <img src="${sanitizeInput(comment.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default')}" alt="Avatar">
+                            <img src="${comment.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}" alt="Avatar">
                             <div class="comment-content">
-                                <div class="comment-user">@${sanitizeInput(comment.username)}</div>
-                                <div class="comment-text">${sanitizeInput(comment.text)}</div>
+                                <div class="comment-user">@${comment.username}</div>
+                                <div class="comment-text">${comment.text}</div>
                             </div>
                         </div>
                     `;
@@ -1567,24 +1414,14 @@
                 document.getElementById('commentsCount').textContent = '0 comentários';
             }
         }
+
         async function postComment() {
             const input = document.getElementById('commentInput');
-            const text = sanitizeInput(input.value.trim());
+            const text = input.value.trim();
 
             if (!text || !currentCommentVideoId) return;
-
-            if (text.length > 1000) {
-                showToast('Comentário muito longo (máx 1000 caracteres)');
-                return;
-            }
-
             if (currentCommentVideoId.startsWith('demo')) {
                 showToast('Comentários desativados para vídeos demo');
-                return;
-            }
-
-            if (!rateLimiter.check('comment', 10)) {
-                showToast('Muitos comentários. Aguarde.');
                 return;
             }
 
@@ -1615,7 +1452,8 @@
             document.getElementById('commentsModal').classList.remove('active');
         }
 
-        // ============================================        // SHARE
+        // ============================================
+        // SHARE
         // ============================================
         function shareVideo(videoId) {
             const video = videos.find(v => v.id === videoId);
@@ -1624,14 +1462,13 @@
             if (navigator.share) {
                 navigator.share({
                     title: 'AdultTube',
-                    text: video?.description || 'Confira este conteúdo!',
+                    text: video?.description || 'Confira este vídeo!',
                     url: window.location.href
                 });
             } else {
                 navigator.clipboard.writeText(window.location.href);
                 showToast('Link copiado!');
-            }
-        }
+            }        }
 
         // ============================================
         // UPLOAD
@@ -1643,55 +1480,30 @@
         function closeUpload() {
             document.getElementById('uploadModal').style.display = 'none';
             document.getElementById('videoPreview').style.display = 'none';
-            document.getElementById('uploadProgress').style.display = 'none';
-            document.getElementById('uploadProgressText').style.display = 'none';
             selectedVideoFile = null;
-            selectedFileType = null;
         }
 
         function handleVideoSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            // Sem restrição de tipo - aceita qualquer imagem ou vídeo
-            const isVideo = file.type.startsWith('video/');
-            const isImage = file.type.startsWith('image/');
-
-            if (!isVideo && !isImage) {
-                showToast('Selecione um vídeo ou imagem');
+            if (file.size > 2 * 1024 * 1024 * 1024) {
+                showToast('Arquivo muito grande! Máximo 2GB');
                 return;
             }
 
-            if (file.size > 2 * 1024 * 1024 * 1024) {
-                showToast('Arquivo muito grande! Máximo 2GB');
-                return;            }
-
             selectedVideoFile = file;
-            selectedFileType = isVideo ? 'video' : 'image';
-            
             const preview = document.getElementById('videoPreview');
             const previewVideo = document.getElementById('previewVideo');
-            const previewImage = document.getElementById('previewImage');
             
-            const url = URL.createObjectURL(file);
-            
-            if (isVideo) {
-                previewVideo.src = url;
-                previewVideo.style.display = 'block';
-                previewImage.style.display = 'none';
-            } else {
-                previewImage.src = url;
-                previewImage.style.display = 'block';
-                previewVideo.style.display = 'none';
-            }
-            
+            previewVideo.src = URL.createObjectURL(file);
             preview.style.display = 'block';
         }
 
         async function uploadVideo() {
-            const title = sanitizeInput(document.getElementById('videoTitle').value.trim());
-            const description = sanitizeInput(document.getElementById('videoDescription').value.trim());
-            const tags = document.getElementById('videoTags').value.split(',').map(t => sanitizeInput(t.trim())).filter(t => t);
+            const title = document.getElementById('videoTitle').value;
+            const description = document.getElementById('videoDescription').value;
+            const tags = document.getElementById('videoTags').value.split(',').map(t => t.trim()).filter(t => t);
 
             if (!selectedVideoFile) {
                 showToast('Selecione um arquivo primeiro');
@@ -1703,47 +1515,24 @@
                 return;
             }
 
-            if (!rateLimiter.check('upload', 5)) {
-                showToast('Muitos uploads. Aguarde 1 minuto.');
-                return;
-            }
+            showToast('Enviando arquivo...');
 
-            const progressContainer = document.getElementById('uploadProgress');
-            const progressBar = document.getElementById('uploadProgressBar');
-            const progressText = document.getElementById('uploadProgressText');
-            
-            progressContainer.style.display = 'block';
-            progressText.style.display = 'block';            progressText.textContent = 'Enviando... 0%';
+            try {                // Upload to Firebase Storage - aceita qualquer tipo de mídia
+                const mediaType = selectedVideoFile.type.startsWith('video/') ? 'videos' : 'content';
+                const videoRef = storage.ref(`${mediaType}/${currentUser.uid}/${Date.now()}_${selectedVideoFile.name}`);
+                const snapshot = await videoRef.put(selectedVideoFile);
+                const videoUrl = await snapshot.ref.getDownloadURL();
 
-            try {
-                const folder = selectedFileType === 'image' ? 'uploads' : 'videos';
-                const videoRef = storage.ref(`${folder}/${currentUser.uid}/${Date.now()}_${selectedVideoFile.name}`);
-                const uploadTask = videoRef.put(selectedVideoFile);
-
-                // Monitor progress
-                await new Promise((resolve, reject) => {
-                    uploadTask.on('state_changed',
-                        (snapshot) => {
-                            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                            progressBar.style.width = progress + '%';
-                            progressText.textContent = `Enviando... ${Math.round(progress)}%`;
-                        },
-                        (error) => reject(error),
-                        () => resolve()
-                    );
-                });
-
-                const fileUrl = await uploadTask.snapshot.ref.getDownloadURL();
-
+                // Save to Firestore
                 const videoData = {
-                    videoUrl: fileUrl,
-                    mediaType: selectedFileType,
+                    videoUrl: videoUrl,
                     title: title,
                     description: description,
                     tags: tags.map(t => t.startsWith('#') ? t : '#' + t),
                     username: currentUser.email.split('@')[0],
                     avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${currentUser.uid}`,
                     userId: currentUser.uid,
+                    mediaType: selectedVideoFile.type,
                     likes: 0,
                     comments: 0,
                     shares: 0,
@@ -1751,10 +1540,9 @@
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 };
 
-                progressText.textContent = 'Publicando...';
                 await db.collection('videos').add(videoData);
 
-                showToast('Publicado com sucesso! 🎉');
+                showToast('Arquivo publicado com sucesso! 🎉');
                 closeUpload();
                 loadFeed();
 
@@ -1762,11 +1550,11 @@
                 document.getElementById('videoTitle').value = '';
                 document.getElementById('videoDescription').value = '';
                 document.getElementById('videoTags').value = '';
+                document.getElementById('videoPreview').style.display = 'none';
+
             } catch (error) {
                 console.error('Upload error:', error);
-                showToast('Erro ao enviar: ' + error.message);
-                progressContainer.style.display = 'none';
-                progressText.style.display = 'none';
+                showToast('Erro ao enviar arquivo: ' + error.message);
             }
         }
 
@@ -1778,8 +1566,7 @@
             event.currentTarget.classList.add('active');
 
             if (page === 'search') {
-                document.getElementById('searchPage').style.display = 'block';
-                loadSearchResults();
+                document.getElementById('searchPage').style.display = 'block';                loadSearchResults();
             } else if (page === 'profile') {
                 document.getElementById('profilePage').style.display = 'block';
                 loadProfile();
@@ -1807,13 +1594,9 @@
 
                 snapshot.forEach(doc => {
                     const video = doc.data();
-                    const isVideo = video.mediaType !== 'image';
-                    const mediaEl = isVideo 
-                        ? `<video src="${sanitizeInput(video.videoUrl)}" muted preload="metadata"></video>`
-                        : `<img src="${sanitizeInput(video.videoUrl)}" alt="Conteúdo">`;
-                                        results.innerHTML += `
+                    results.innerHTML += `
                         <div class="result-item">
-                            ${mediaEl}
+                            <video src="${video.videoUrl}" muted preload="metadata"></video>
                             <span class="views"><i class="fas fa-play"></i> ${formatNumber(video.views || 0)}</span>
                         </div>
                     `;
@@ -1833,7 +1616,6 @@
         // ============================================
         async function loadProfile() {
             if (!currentUser) return;
-
             try {
                 const doc = await db.collection('users').doc(currentUser.uid).get();
                 if (doc.exists) {
@@ -1848,6 +1630,7 @@
                 console.error('Profile error:', error);
             }
 
+            // Load user's videos
             try {
                 const snapshot = await db.collection('videos')
                     .where('userId', '==', currentUser.uid)
@@ -1858,20 +1641,16 @@
 
                 snapshot.forEach(doc => {
                     const video = doc.data();
-                    const isVideo = video.mediaType !== 'image';
-                    const mediaEl = isVideo 
-                        ? `<video src="${sanitizeInput(video.videoUrl)}" muted preload="metadata"></video>`                        : `<img src="${sanitizeInput(video.videoUrl)}" alt="Conteúdo">`;
-                    
                     grid.innerHTML += `
                         <div class="grid-item">
-                            ${mediaEl}
+                            <video src="${video.videoUrl}" muted preload="metadata"></video>
                             <span class="views"><i class="fas fa-play"></i> ${formatNumber(video.views || 0)}</span>
                         </div>
                     `;
                 });
 
                 if (snapshot.empty) {
-                    grid.innerHTML = '<p style="text-align:center; color:#666; grid-column:1/-1; padding:40px;">Nenhum conteúdo publicado ainda</p>';
+                    grid.innerHTML = '<p style="text-align:center; color:#666; grid-column:1/-1; padding:40px;">Nenhum vídeo publicado ainda</p>';
                 }
             } catch (error) {
                 console.error('Profile videos error:', error);
@@ -1885,8 +1664,7 @@
         // ============================================
         // UTILITIES
         // ============================================
-        function formatNumber(num) {
-            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        function formatNumber(num) {            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
             if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
             return num.toString();
         }
@@ -1909,5 +1687,6 @@
             const feed = document.getElementById('videoFeed');
             feedObserver.observe(feed, { childList: true });
         });
-    </script></body>
+    </script>
+</body>
 </html>
